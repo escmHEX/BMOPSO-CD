@@ -155,12 +155,23 @@ def test_central_anchor_schema_and_parser():
 
     assert schema["type"] == "object"
     assert schema["required"] == ["central_anchors"]
+    assert schema["properties"]["central_anchors"] == {
+        "type": "array",
+        "items": {"type": "string"},
+        "minItems": 3,
+        "maxItems": 5,
+    }
     assert parse_task_result(
         TASK_CENTRAL_ANCHOR_SELECTION,
         '{"central_anchors": ["small businesses", " disaster financing options ", "local emergency center"]}',
     ) == ["small businesses", "disaster financing options", "local emergency center"]
     with pytest.raises(ValueError, match="between 3 and 5"):
         parse_task_result(TASK_CENTRAL_ANCHOR_SELECTION, '{"central_anchors": ["one", "two"]}')
+    with pytest.raises(ValueError, match="between 3 and 5"):
+        parse_task_result(
+            TASK_CENTRAL_ANCHOR_SELECTION,
+            '{"central_anchors": ["one", "two", "three", "four", "five", "six"]}',
+        )
 
 
 def test_synthetic_text_messages_use_base_prompt_without_implicit_anchors():

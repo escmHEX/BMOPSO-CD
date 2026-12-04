@@ -79,8 +79,11 @@ def test_reduced_checkpoint_resume(test_config, tmp_path):
     assert checkpoint.exists()
     checkpoint_payload = json.loads(checkpoint.read_text(encoding="utf-8"))
     assert "archive_stats" in checkpoint_payload
+    assert 3 <= len(checkpoint_payload["central_anchors"]) <= 5
 
     test_config.set("runtime.resume_from", str(checkpoint))
     test_config.set("experiment.iterations", 2)
     resumed = run_with_config(test_config, tmp_path, "checkpoint_resumed")
-    assert (resumed / "checkpoints" / "generation_0002.json").exists()
+    resumed_checkpoint = resumed / "checkpoints" / "generation_0002.json"
+    resumed_payload = json.loads(resumed_checkpoint.read_text(encoding="utf-8"))
+    assert resumed_payload["central_anchors"] == checkpoint_payload["central_anchors"]

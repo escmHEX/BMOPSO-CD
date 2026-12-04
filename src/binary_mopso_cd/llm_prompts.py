@@ -145,10 +145,17 @@ POOL_ITEMS_SCHEMA = {
     "additionalProperties": False,
 }
 
+MIN_CENTRAL_ANCHORS = 3
+MAX_CENTRAL_ANCHORS = 5
+
 CENTRAL_ANCHOR_SCHEMA = {
     "type": "object",
     "properties": {
-        "central_anchors": JSON_ARRAY_OF_STRINGS_SCHEMA,
+        "central_anchors": {
+            **JSON_ARRAY_OF_STRINGS_SCHEMA,
+            "minItems": MIN_CENTRAL_ANCHORS,
+            "maxItems": MAX_CENTRAL_ANCHORS,
+        },
     },
     "required": ["central_anchors"],
     "additionalProperties": False,
@@ -481,8 +488,11 @@ def parse_task_result(semantic_task: str, raw: str) -> Any:
             if text and normalized not in seen:
                 seen.add(normalized)
                 anchors.append(text)
-        if len(anchors) < 3 or len(anchors) > 5:
-            raise ValueError("central_anchor_selection must return between 3 and 5 central anchors")
+        if not MIN_CENTRAL_ANCHORS <= len(anchors) <= MAX_CENTRAL_ANCHORS:
+            raise ValueError(
+                f"central_anchor_selection must return between {MIN_CENTRAL_ANCHORS} and "
+                f"{MAX_CENTRAL_ANCHORS} central anchors"
+            )
         return anchors
     if semantic_task in {TASK_POOL_GENERATION, TASK_POOL_EXPANSION}:
         if isinstance(payload, dict):
