@@ -35,7 +35,10 @@ textos y Gemma para seleccionar las frases centrales de la referencia.
 
 El motor lee [`configs/default.yaml`](configs/default.yaml). Puedes superponer un YAML con
 `--config` y ajustar claves puntuales con `--set ruta=valor`. El comando acepta varios `--set`.
-La consola imprime la ruta de cada corrida al terminar.
+
+Para cambiar de modelo, revisa `router.task_models` y `router.phase_task_models`. Las tareas
+sin un modelo asignado usan `ollama.default_model`. Si cambias el modelo de
+`central_anchor_selection`, ajusta también su valor en `router.task_thinking`.
 
 | Si quieres | Qué ajustar |
 | --- | --- |
@@ -61,11 +64,7 @@ equilibrio de fidelidad y diversidad que las demás no mejoran a la vez.
 | `evolucion_metricas.csv`, `archive_history.jsonl`, `monitor_metrics.csv` | Las métricas por generación, los cambios del archivo de soluciones y las métricas del monitor si está activo. |
 | `runtime.log`, `runtime.txt`, `llm_calls.jsonl`, `cost_metrics.json` | El progreso, el tiempo y las llamadas a Ollama, incluidos los tokens cuando están disponibles. |
 
-`data_inicial_evaluada.json` es el nombre equivalente de la población inicial en el formato
-experimental. Si quieres comparar dos escenarios desde el mismo punto de partida, reutiliza
-`data_initial_population.json` con `initialization.population_input_path` y `reference_context.json`
-con `initialization.reference_context_input_path`. Usa el mismo texto de referencia y el mismo
-valor de `experiment.n`.
+`data_inicial_evaluada.json` contiene la población inicial en el formato experimental.
 
 ## Guardar y reanudar una corrida
 

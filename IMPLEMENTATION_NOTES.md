@@ -2,8 +2,7 @@
 
 Estas notas relacionan el capítulo 3 de la memoria con el código de la rama
 `dev`. El [README](README.md) guía la instalación y la primera ejecución.
-La [referencia de fórmulas](IMPLEMENTATION_NOTES_FORMULAS.html) se puede
-abrir en el navegador. Usa MathJax para mostrar las expresiones matemáticas.
+Abre la [referencia de fórmulas](IMPLEMENTATION_NOTES_FORMULAS.html) en un navegador con acceso a Internet.
 
 ## De la memoria al código
 

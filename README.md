@@ -15,18 +15,11 @@ Las [notas de implementación](IMPLEMENTATION_NOTES.md) relacionan el código co
 
 ## Requisitos
 
-- **Python 3.13 de 64 bits.** La memoria registra Python 3.13.13 en Ubuntu 24.04 LTS.
-  La ejecución breve de esta guía se comprobó en Windows 11 y Ubuntu 24.04 LTS bajo WSL 2. Ollama
-  ofrece [instalador de Windows](https://docs.ollama.com/windows),
-  [instalación en Linux](https://docs.ollama.com/linux) e
-  [instalador de macOS](https://docs.ollama.com/macos). La ejecución completa del motor en macOS
-  queda por verificar.
-- **Ollama.** Para una instalación nueva en Windows, usa
-  [Ollama 0.40.21](https://github.com/ollama/ollama/releases/tag/v0.40.21),
-  versión comprobada con los dos modelos predeterminados. La memoria registra
-  Ollama 0.30.10 en Ubuntu. El paquete Python `ollama` es el cliente del
-  servicio, que escucha por defecto en `http://127.0.0.1:11434`. Una GPU
-  compatible reduce los tiempos de generación.
+- **Python 3.13 de 64 bits** en Windows 11 o Ubuntu 24.04 LTS. También puedes usar Ubuntu bajo WSL 2.
+- **Ollama.** En Windows usa [Ollama 0.40.21](https://github.com/ollama/ollama/releases/tag/v0.40.21).
+  En Ubuntu sigue las [instrucciones para Linux](https://docs.ollama.com/linux).
+  El servicio escucha por defecto en `http://127.0.0.1:11434`. Una GPU compatible con Ollama
+  reduce los tiempos de generación.
 - **Acceso a Internet durante la preparación.** `.[models]` instala Sentence Transformers,
   Transformers, PyTorch, spaCy, NLTK y pymoo, además de las dependencias base de
   [`pyproject.toml`](pyproject.toml). El pipeline inglés de spaCy y los corpus de NLTK se instalan
@@ -87,12 +80,8 @@ La configuración espera hasta 600 segundos por solicitud.
 La prueba breve usa solo `llama3.1:8b` (unos 4.9 GB). El paso 4 indica cuándo
 descargar también `gemma4:e4b` para la configuración predeterminada.
 
-Si Ollama se ejecuta en otra dirección, ajusta `ollama.host` con `--set` o en el YAML que se indica
-con `--config`. Consulta `router.task_models` y `router.phase_task_models` para identificar los
-modelos necesarios para una configuración distinta. Cambiar `ollama.default_model` afecta a las
-tareas que heredan ese valor. Para reemplazar Gemma en la selección de anclas, ajusta
-`router.task_models.central_anchor_selection` y un valor de
-`router.task_thinking.central_anchor_selection` compatible con el modelo elegido.
+Si Ollama escucha en otra dirección, ajusta `ollama.host` en la
+[configuración de la corrida](USO.md#ajustar-una-corrida).
 
 ## 3. Verificar con una ejecución breve
 
@@ -122,19 +111,16 @@ En PowerShell, usa el ejecutable del entorno virtual.
   --set router.task_thinking.central_anchor_selection=false
 ```
 
-La prueba genera una población de dos individuos y ejecuta una iteración con el servicio real de
-Ollama y SBERT. `configs/test.yaml` crea el índice desde la muestra PPDB incluida en el repositorio,
-así que este paso no requiere descargar datos de Kaggle. Al terminar, la consola imprime un
-directorio bajo `exec_test/` con `population_evaluated.json`, `pareto_front.json`,
-`evolucion_metricas.csv` y `llm_calls.jsonl`. La selección final puede quedar vacía si ningún
-candidato del frente pasa los umbrales de fidelidad. Esta prueba comprueba la instalación y las
-etapas del motor con un presupuesto reducido.
+El comando ejecuta una iteración con dos individuos y usa la muestra de PPDB de `configs/test.yaml`.
+Al terminar, abre la carpeta que indica la consola bajo `exec_test/`. Busca la población evaluada
+(`population_evaluated.json`) y el frente de Pareto (`pareto_front.json`). La
+[guía de uso](USO.md#leer-los-resultados) describe los archivos restantes.
 
 ## 4. Preparar PPDB y ejecutar con la configuración predeterminada
 
-La configuración predeterminada usa `gemma4:e4b` para seleccionar las anclas
-centrales. Descarga el modelo con `ollama pull gemma4:e4b`. Su tamaño depende
-de la plataforma (6.6 GB en la variante comprobada para Windows).
+Al ejecutar con la configuración predeterminada, descarga `gemma4:e4b` con
+`ollama pull gemma4:e4b`. El motor lo usa para seleccionar las frases centrales de la referencia.
+Reserva unos 6.6 GB para el modelo en Windows.
 
 PPDB 2.0 es una base de paráfrasis en inglés. La memoria usa la distribución **S-all**. Obtén
 `ppdb-2.0-s-all` desde la
@@ -142,9 +128,8 @@ PPDB 2.0 es una base de paráfrasis en inglés. La memoria usa la distribución 
 archivo extraído en `data/ppdb/ppdb-2.0-s-all`. La publicación de referencia es
 [Pavlick et al., PPDB 2.0](https://aclanthology.org/P15-2070/).
 
-En una instalación limpia de Ubuntu 24.04 bajo WSL, la descarga directa de Kaggle devolvió
-`HTTP 404` y funcionó al usar `curl --http1.1 -4`. Si te ocurre, ejecuta estos comandos desde la
-raíz del clon con el entorno virtual activo. La descarga directa usa el ZIP público de Kaggle.
+La descarga directa de Kaggle puede devolver `HTTP 404` en WSL. Para descargar y extraer el ZIP,
+ejecuta estos comandos desde la raíz del clon con el entorno virtual activo.
 
 ```bash
 mkdir -p data/ppdb
@@ -195,13 +180,10 @@ Con ambos modelos de Ollama y PPDB preparados, ejecuta el motor desde la raíz d
 python -m binary_mopso_cd --reference-text "Evacuation orders remain in effect for Zone A until further notice."
 ```
 
-En PowerShell, usa `.\.venv\Scripts\python.exe` en lugar de `python`. El comando usa
-[`configs/default.yaml`](configs/default.yaml). Sus valores actuales incluyen 100 individuos, 100
-iteraciones y tres semillas consecutivas por referencia. Congela `role`, optimiza `topic` y `action`
-e intenta seleccionar hasta cinco soluciones finales. Para repetir los escenarios del capítulo 4,
-sigue el
-[flujo de lotes y comparaciones](https://github.com/escmHEX/BMOPSO-CD-gen-experiments/tree/dev) y
-revisa el presupuesto de cada escenario.
+En PowerShell, usa `.\.venv\Scripts\python.exe` en lugar de `python`. Con la configuración
+predeterminada, el comando ejecuta tres repeticiones con 100 individuos y 100 iteraciones por
+repetición. Para una corrida más corta, sigue el
+[ejemplo de la guía de uso](USO.md#ejecutar-con-una-referencia).
 
 ## Uso del motor
 

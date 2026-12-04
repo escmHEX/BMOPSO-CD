@@ -1,8 +1,7 @@
 # 4.1.2. Software y Librerías
 
-Estas son las versiones del entorno experimental descrito en la sección
-4.1.2 de la memoria. Para preparar una instalación nueva y verificarla,
-sigue los pasos del [README](README.md#requisitos).
+Versiones del entorno experimental de la sección 4.1.2 de la memoria.
+Para instalar el motor, sigue el [README](README.md#requisitos).
 
 Sistema operativo: Ubuntu 24.04 LTS (64 bits).
 
