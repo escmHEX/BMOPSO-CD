@@ -18,7 +18,9 @@ Las [notas de implementación](IMPLEMENTATION_NOTES.md) relacionan el código co
 - **Python 3.13 de 64 bits** en Windows 11 o Ubuntu 24.04 LTS. También puedes usar Ubuntu bajo WSL 2.
 - **Git** para clonar el repositorio y `curl` en Ubuntu para las descargas por terminal.
 - **Ollama.** En Windows usa [Ollama 0.40.21](https://github.com/ollama/ollama/releases/tag/v0.40.21).
-  En Ubuntu sigue las [instrucciones para Linux](https://docs.ollama.com/linux).
+  En Ubuntu usa el [instalador para Linux](https://docs.ollama.com/linux#install).
+  Para la [instalación manual](https://docs.ollama.com/linux#manual-install), instala `zstd` y usa
+  `sudo tar --zstd -xf - -C /usr` para extraer el paquete que entrega `curl`.
   El servicio escucha por defecto en `http://127.0.0.1:11434`. Una GPU compatible con Ollama
   reduce los tiempos de generación.
 - **Acceso a Internet durante la preparación.** `.[models]` instala Sentence Transformers,
