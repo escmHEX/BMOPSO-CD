@@ -16,6 +16,7 @@ Las [notas de implementación](IMPLEMENTATION_NOTES.md) relacionan el código co
 ## Requisitos
 
 - **Python 3.13 de 64 bits** en Windows 11 o Ubuntu 24.04 LTS. También puedes usar Ubuntu bajo WSL 2.
+- **Git** para clonar el repositorio y `curl` en Ubuntu para las descargas por terminal.
 - **Ollama.** En Windows usa [Ollama 0.40.21](https://github.com/ollama/ollama/releases/tag/v0.40.21).
   En Ubuntu sigue las [instrucciones para Linux](https://docs.ollama.com/linux).
   El servicio escucha por defecto en `http://127.0.0.1:11434`. Una GPU compatible con Ollama
@@ -28,7 +29,7 @@ Las [notas de implementación](IMPLEMENTATION_NOTES.md) relacionan el código co
 
 ## 1. Clonar e instalar dependencias de Python
 
-En Windows, abre una terminal en una carpeta de trabajo con ruta corta, por ejemplo `C:\src`, antes
+En Windows, abre PowerShell en una carpeta de trabajo con ruta corta, por ejemplo `C:\src`, antes
 de clonar. Algunas dependencias de Python crean rutas largas dentro de `.venv`.
 
 ```text
@@ -36,7 +37,7 @@ git clone --branch dev https://github.com/escmHEX/BMOPSO-CD.git
 cd BMOPSO-CD
 ```
 
-En Linux, ejecuta estos comandos desde la raíz del repositorio.
+En Ubuntu, ejecuta estos comandos en Bash desde la raíz del repositorio.
 
 ```bash
 python3.13 -m venv .venv
@@ -46,7 +47,7 @@ python -m spacy download en_core_web_sm
 python -m nltk.downloader wordnet omw-1.4
 ```
 
-En PowerShell, ejecuta estos comandos desde la misma raíz.
+En Windows, ejecuta estos comandos en PowerShell desde la raíz del repositorio.
 
 ```powershell
 py -3.13 -m venv .venv
@@ -64,9 +65,9 @@ otra estrategia de turbulencia por relleno de máscaras.
 
 ## 2. Iniciar Ollama y descargar los modelos
 
-En Windows, ejecuta el instalador oficial y abre Ollama desde Inicio. En Linux, inicia el servicio
-que configura el instalador (`sudo systemctl start ollama`) o ejecuta `ollama serve` en otra terminal
-si lo instalaste como binario. Comprueba la conexión y descarga Llama.
+En Windows, instala Ollama y ábrelo desde Inicio. En Ubuntu, inicia el servicio con
+`sudo systemctl start ollama` o ejecuta `ollama serve` en otra terminal si lo instalaste como binario.
+Comprueba la conexión y descarga Llama.
 
 ```text
 ollama --version
@@ -74,18 +75,16 @@ ollama list
 ollama pull llama3.1:8b
 ```
 
-La primera llamada a un modelo puede tardar mientras Ollama carga sus pesos.
-La configuración espera hasta 600 segundos por solicitud.
-
-La prueba breve usa solo `llama3.1:8b` (unos 4.9 GB). El paso 4 indica cuándo
-descargar también `gemma4:e4b` para la configuración predeterminada.
+La prueba breve usa `llama3.1:8b` (unos 4.9 GB). Ollama puede tardar en cargarlo la primera vez.
 
 Si Ollama escucha en otra dirección, ajusta `ollama.host` en la
 [configuración de la corrida](USO.md#ajustar-una-corrida).
 
 ## 3. Verificar con una ejecución breve
 
-En Linux, activa el entorno virtual y ejecuta este comando desde la raíz del repositorio.
+Desde la raíz del repositorio, ejecuta el ejemplo para tu sistema.
+
+**Ubuntu.** Activa el entorno virtual en Bash.
 
 ```bash
 python -m binary_mopso_cd \
@@ -98,7 +97,7 @@ python -m binary_mopso_cd \
   --set router.task_thinking.central_anchor_selection=false
 ```
 
-En PowerShell, usa el ejecutable del entorno virtual.
+**Windows.** Ejecuta el comando en PowerShell.
 
 ```powershell
 .\.venv\Scripts\python.exe -m binary_mopso_cd `
@@ -118,9 +117,8 @@ Al terminar, abre la carpeta que indica la consola bajo `exec_test/`. Busca la p
 
 ## 4. Preparar PPDB y ejecutar con la configuración predeterminada
 
-Al ejecutar con la configuración predeterminada, descarga `gemma4:e4b` con
-`ollama pull gemma4:e4b`. El motor lo usa para seleccionar las frases centrales de la referencia.
-Reserva unos 6.6 GB para el modelo en Windows.
+Descarga `gemma4:e4b` con `ollama pull gemma4:e4b`. La configuración predeterminada usa este
+modelo para seleccionar las frases centrales de la referencia. Reserva unos 6.6 GB en Windows.
 
 PPDB 2.0 es una base de paráfrasis en inglés. La memoria usa la distribución **S-all**. Obtén
 `ppdb-2.0-s-all` desde la
@@ -129,7 +127,7 @@ archivo extraído en `data/ppdb/ppdb-2.0-s-all`. La publicación de referencia e
 [Pavlick et al., PPDB 2.0](https://aclanthology.org/P15-2070/).
 
 La descarga directa de Kaggle puede devolver `HTTP 404` en WSL. Para descargar y extraer el ZIP,
-ejecuta estos comandos desde la raíz del clon con el entorno virtual activo.
+ejecuta estos comandos en Bash desde la raíz del clon con el entorno virtual activo.
 
 ```bash
 mkdir -p data/ppdb
@@ -138,15 +136,14 @@ curl --http1.1 -4 -fsSL --retry 3 --output "$HOME/ppdb.zip" \
 python -m zipfile -e "$HOME/ppdb.zip" data/ppdb
 ```
 
-Si usas la CLI de Kaggle, instala el paquete `kaggle` en el entorno virtual y
-autentícate antes de descargar. Puedes ejecutar `kaggle auth login` o generar
-un token en [los ajustes de tu cuenta Kaggle](https://www.kaggle.com/settings/api)
-y guardarlo en `~/.kaggle/access_token` (`%USERPROFILE%\.kaggle\access_token` en Windows). El
-[manual oficial de Kaggle](https://github.com/Kaggle/kaggle-cli/blob/main/docs/README.md#authentication)
-también describe `KAGGLE_API_TOKEN` y el formato anterior `kaggle.json`. Si
-eliges el token, omite el comando de inicio de sesión.
+Como alternativa, descarga PPDB con la CLI de Kaggle. Si ya generaste un token en
+[los ajustes de tu cuenta Kaggle](https://www.kaggle.com/settings/api), guárdalo en
+`~/.kaggle/access_token` en Ubuntu o `%USERPROFILE%\.kaggle\access_token` en Windows
+y omite el paso `auth login`.
 
-En Linux, con el entorno virtual activo, ejecuta desde la raíz del clon.
+Desde la raíz del repositorio, instala la CLI y descarga el archivo.
+
+**Ubuntu.** Usa Bash con el entorno virtual activo.
 
 ```bash
 python -m pip install kaggle
@@ -154,7 +151,7 @@ kaggle auth login
 kaggle datasets download -d cudawarrior/ppdb-2-0-s-all -p data/ppdb --unzip
 ```
 
-En PowerShell, ejecuta desde la misma raíz.
+**Windows.** Ejecuta estos comandos en PowerShell.
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install kaggle
@@ -162,10 +159,8 @@ En PowerShell, ejecuta desde la misma raíz.
 .\.venv\Scripts\kaggle.exe datasets download -d cudawarrior/ppdb-2-0-s-all -p data/ppdb --unzip
 ```
 
-El token solo se usa durante la descarga de Kaggle. El motor lee el archivo
-local. Reserva espacio para el ZIP (unos 585 MB), el archivo extraído
-(unos 4 GB) y el índice (unos 333 MB). Si tienes `ppdb-2.0-s-all.gz`,
-puedes conservar ese formato y pasar
+Reserva espacio para el ZIP (unos 585 MB), el archivo extraído (unos 4 GB) y el índice (unos 333 MB).
+Si tienes `ppdb-2.0-s-all.gz`, indica su ruta con
 `--set models.ppdb.source_path=data/ppdb/ppdb-2.0-s-all.gz`.
 
 La primera ejecución crea `var/binary_mopso_cd/ppdb_index.sqlite` dentro del entorno virtual. Para
@@ -174,15 +169,15 @@ reutiliza un índice existente. Si cambias la distribución de PPDB, configura u
 nuevo para que se construya con el archivo correcto. Las rutas relativas de PPDB se resuelven desde
 el repositorio.
 
-Con ambos modelos de Ollama y PPDB preparados, ejecuta el motor desde la raíz del clon.
+Con ambos modelos de Ollama y PPDB preparados, ejecuta el motor desde la raíz del repositorio.
 
 ```bash
 python -m binary_mopso_cd --reference-text "Evacuation orders remain in effect for Zone A until further notice."
 ```
 
-En PowerShell, usa `.\.venv\Scripts\python.exe` en lugar de `python`. Con la configuración
-predeterminada, el comando ejecuta tres repeticiones con 100 individuos y 100 iteraciones por
-repetición. Para una corrida más corta, sigue el
+En Windows, ejecuta el comando en PowerShell con `.\.venv\Scripts\python.exe` en lugar de `python`.
+La configuración predeterminada ejecuta tres repeticiones con 100 individuos y 100 iteraciones
+cada una. Para una corrida más corta, sigue el
 [ejemplo de la guía de uso](USO.md#ejecutar-con-una-referencia).
 
 ## Uso del motor
@@ -203,9 +198,9 @@ encontrar los resultados y reanudar desde un checkpoint.
 
 ## Pruebas del repositorio
 
-Instala `.[models,dev]` en el mismo entorno virtual y ejecuta `python -m pytest` desde la raíz. Parte
-de la suite usa Ollama con `llama3.1:8b`, el modelo SBERT, spaCy y la muestra local de PPDB. En
-PowerShell usa `.\.venv\Scripts\python.exe -m pytest`.
+Instala `.[models,dev]` en el mismo entorno virtual. Desde la raíz del repositorio, ejecuta
+`python -m pytest` en Bash o `.\.venv\Scripts\python.exe -m pytest` en PowerShell. La suite usa
+Ollama con `llama3.1:8b`, SBERT, spaCy y la muestra local de PPDB.
 
 Las [notas del entorno experimental](seccion_4_1_2_software_librerias.md) registran las versiones de
 la memoria. Los modelos, la base de paráfrasis y las salidas se conservan localmente fuera de Git.

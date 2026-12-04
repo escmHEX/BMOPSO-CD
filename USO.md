@@ -6,8 +6,10 @@ demás mensajes evaluados. Completa la [instalación y prueba breve](README.md) 
 
 ## Ejecutar con una referencia
 
-Desde la raíz del clon y con los modelos y PPDB del paso 4 instalados, ejecuta una corrida con
-el presupuesto que quieras. Este ejemplo usa 2 individuos, 1 generación y 1 repetición.
+Con los modelos y PPDB del [paso 4](README.md#4-preparar-ppdb-y-ejecutar-con-la-configuración-predeterminada),
+ejecuta el ejemplo desde la raíz del repositorio. Usa 2 individuos, 1 generación y 1 repetición.
+
+**Ubuntu.** Ejecuta el comando en Bash con el entorno virtual activo.
 
 ```bash
 python -m binary_mopso_cd \
@@ -17,7 +19,7 @@ python -m binary_mopso_cd \
   --set experiment.runs=1
 ```
 
-En Windows PowerShell usa el Python del entorno.
+**Windows.** Ejecuta el comando en PowerShell.
 
 ```powershell
 .\.venv\Scripts\python.exe -m binary_mopso_cd `
@@ -33,8 +35,8 @@ textos y Gemma para seleccionar las frases centrales de la referencia.
 
 ## Ajustar una corrida
 
-El motor lee [`configs/default.yaml`](configs/default.yaml). Puedes superponer un YAML con
-`--config` y ajustar claves puntuales con `--set ruta=valor`. El comando acepta varios `--set`.
+El motor parte de [`configs/default.yaml`](configs/default.yaml). Usa `--config` para cargar
+otro YAML con tus ajustes o añade un `--set ruta=valor` por cada valor que quieras cambiar.
 
 Para cambiar de modelo, revisa `router.task_models` y `router.phase_task_models`. Las tareas
 sin un modelo asignado usan `ollama.default_model`. Si cambias el modelo de
@@ -51,9 +53,9 @@ sin un modelo asignado usan `ollama.default_model`. Si cambias el modelo de
 
 ## Leer los resultados
 
-Abre la carpeta que imprime el motor. Si solo quieres ver los mensajes que quedaron en el frente
-de Pareto, empieza por `pareto_front.json`. Cada solución destacada en ese frente conserva un
-equilibrio de fidelidad y diversidad que las demás no mejoran a la vez.
+Abre la carpeta que indica la consola. Empieza por `pareto_front.json` para ver las soluciones
+no dominadas. Una solución domina a otra si iguala o supera sus dos puntuaciones y mejora
+al menos una.
 
 | Archivo | Qué encontrarás |
 | --- | --- |
