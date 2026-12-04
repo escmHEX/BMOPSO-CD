@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Funciones matematicas e hiperparametros implementados</title>
+  <title>Funciones matemáticas e hiperparámetros implementados</title>
   <style>
     :root {
       --bg: #101214;
@@ -34,6 +34,10 @@
       color: var(--text);
       font-family: Arial, Helvetica, sans-serif;
       line-height: 1.52;
+    }
+
+    a {
+      color: var(--text);
     }
 
     main {
@@ -174,24 +178,8 @@
       overflow-x: auto;
     }
 
-    .status-ok {
-      color: #69f0ae;
-      font-weight: bold;
-    }
 
-    .status-diff {
-      color: #ffb74d;
-      font-weight: bold;
-    }
 
-    .warning {
-      background: #261b13;
-      border: 1px solid #704214;
-      border-left: 8px solid #ff9800;
-      border-radius: 8px;
-      padding: 14px 16px;
-      margin: 14px 0 22px 0;
-    }
 
     .model { --group: var(--model); }
     .router { --group: var(--router); }
@@ -221,146 +209,128 @@
 </head>
 <body>
 <main>
-  <h1>Funciones matematicas e hiperparametros implementados</h1>
-  <p>Documento visual complementario de <code>IMPLEMENTATION_NOTES.md</code>. Usa MathJax para renderizar formulas y colores reales por familia de estrategia.</p>
+  <h1>Funciones matemáticas e hiperparámetros implementados</h1>
+  <p>Consulta las <a href="IMPLEMENTATION_NOTES.md">notas de implementación</a> para relacionar cada módulo con la memoria. Esta página usa MathJax para mostrar las fórmulas.</p>
 
   <div class="intro">
     <strong>Convenciones.</strong>
-    \(N\) es el tamano de poblacion, \(G\) es la cantidad de iteraciones del optimizador, \(K_{runs}\) son ejecuciones independientes, \(K_{sel}\) es la cantidad maxima de soluciones seleccionadas, \(K_{cand}\) es la cantidad maxima de variantes candidatas por operador, y \(D\) es la cantidad de componentes semanticas. Los schedules usan indice cero-basado: para la generacion \(g\in\{1,\ldots,G\}\), \(t=g-1\).
+    \(N\) es el tamaño de la población, \(G\) es la cantidad de iteraciones del optimizador
+    y \(K_{runs}\) es el número de ejecuciones independientes. \(K_{sel}\) es el máximo de
+    soluciones seleccionadas, \(K_{cand}\) es el máximo de variantes por operador y \(D\)
+    es la cantidad de componentes semánticos. Los parámetros que cambian con las
+    generaciones usan el índice \(t=g-1\), donde \(g\in\{1,\ldots,G\}\).
   </div>
 
   <h2>Leyenda visual de estrategias</h2>
   <div class="legend">
-    <div class="chip model"><strong>MODEL</strong> Individuo semantico, objetivos y defaults</div>
-    <div class="chip router"><strong>ROUTER</strong> Enrutamiento y sampling LLM</div>
-    <div class="chip exec"><strong>EXEC</strong> Executor, Ollama y embeddings</div>
-    <div class="chip prompt"><strong>PROMPT</strong> Composicion deterministica</div>
-    <div class="chip init"><strong>INIT</strong> Poblacion inicial hibrida</div>
-    <div class="chip obj"><strong>OBJ</strong> Objetivos y cache de embeddings</div>
-    <div class="chip mopso"><strong>MOPSO</strong> Actualizacion MOPSO-CD discreta</div>
-    <div class="chip archive"><strong>ARCHIVE</strong> Archivo externo, CD y lideres</div>
-    <div class="chip pbest"><strong>PBEST</strong> Actualizacion de pbest</div>
+    <div class="chip model"><strong>MODEL</strong> Individuo semántico, objetivos y valores predeterminados</div>
+    <div class="chip router"><strong>ROUTER</strong> Enrutamiento y muestreo LLM</div>
+    <div class="chip exec"><strong>EXEC</strong> Ejecutor, Ollama y embeddings</div>
+    <div class="chip prompt"><strong>PROMPT</strong> Composición determinista</div>
+    <div class="chip init"><strong>INIT</strong> Población inicial híbrida</div>
+    <div class="chip obj"><strong>OBJ</strong> Objetivos y caché de embeddings</div>
+    <div class="chip mopso"><strong>MOPSO</strong> Actualización MOPSO-CD discreta</div>
+    <div class="chip archive"><strong>ARCHIVE</strong> Archivo externo, CD y líderes</div>
+    <div class="chip pbest"><strong>PBEST</strong> Actualización de pbest</div>
     <div class="chip turb"><strong>TURB</strong> Turbulencia DistilBERT y WordNet/PPDB</div>
-    <div class="chip select"><strong>SELECT</strong> Entropy, TOPSIS y MMR</div>
-    <div class="chip monitor"><strong>MONITOR</strong> Metricas observacionales</div>
+    <div class="chip select"><strong>SELECT</strong> Entropía, TOPSIS y MMR</div>
+    <div class="chip monitor"><strong>MONITOR</strong> Métricas observacionales</div>
     <div class="chip checkpoint"><strong>CHECKPOINT</strong> Checkpoints diferidos</div>
   </div>
 
-  <h2>Hallazgos de contraste</h2>
-  <div class="warning">
-    <p><strong>Correcciones aplicadas.</strong> La tabla documenta las dos formulas corregidas y confirma que coinciden con la estrategia normativa.</p>
-    <table>
-      <thead><tr><th>Area</th><th>Formula implementada</th><th>Formula de estrategia</th><th>Estado</th></tr></thead>
-      <tbody>
-        <tr>
-          <td><code>MOPSO</code> distancia semantica en velocidad</td>
-          <td>\[\Delta(a,b)=\frac{1-\operatorname{SimCos}(E(a),E(b))}{2}\]</td>
-          <td>\[\Delta(a,b)=\frac{1-\operatorname{SimCos}(E(a),E(b))}{2}\]</td>
-          <td class="status-ok">OK</td>
-        </tr>
-        <tr>
-          <td><code>SELECT</code> desplazamiento en Entropy Method</td>
-          <td>\[\delta_j=\max(0,-\min_i a_{ij})+\varepsilon,\qquad b_{ij}=a_{ij}+\delta_j\]</td>
-          <td>\[\delta_j=\max(0,-\min_i a_{ij})+\varepsilon,\qquad b_{ij}=a_{ij}+\delta_j\]</td>
-          <td class="status-ok">OK</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-
-  <h2>Funciones matematicas implementadas</h2>
+  <h2>Funciones matemáticas implementadas</h2>
 
   <section class="section model">
-    <h3>MODEL - Individuo, defaults y convenciones</h3>
+    <h3>MODEL - Individuo, valores predeterminados y convenciones</h3>
     <div class="formula-grid">
-      <div class="formula-card"><h4>Individuo semantico</h4><div class="math">\[x_i=(x_{i,role},x_{i,topic},x_{i,action}),\qquad x_i=\{(c_j,v_{i,j})\}_{j=1}^{D}\]</div><p>Implementado en <code>SemanticVector</code>.</p></div>
-      <div class="formula-card"><h4>Defaults experimentales</h4><div class="math">\[N=100,\qquad G=100,\qquad K_{runs}=3\]</div><p>Fuente: <code>defecto.png</code> y <code>configs/default.yaml</code>.</p></div>
+      <div class="formula-card"><h4>Individuo semántico</h4><div class="math">\[x_i=(x_{i,role},x_{i,topic},x_{i,action}),\qquad x_i=\{(c_j,v_{i,j})\}_{j=1}^{D}\]</div><p>Implementado en <code>SemanticVector</code>.</p></div>
+      <div class="formula-card"><h4>Valores predeterminados experimentales</h4><div class="math">\[N=100,\qquad G=100,\qquad K_{runs}=3\]</div><p>Valores de <a href="configs/default.yaml"><code>configs/default.yaml</code></a>.</p></div>
     </div>
   </section>
 
   <section class="section prompt">
-    <h3>PROMPT - Composicion deterministica</h3>
+    <h3>PROMPT - Composición determinista</h3>
     <div class="formula-grid">
-      <div class="formula-card"><h4>Renderizado</h4><div class="math">\[P_i=R_S(x_i),\qquad S\subseteq\mathcal{D}\]</div><p>No usa LLM compositor.</p></div>
-      <div class="formula-card"><h4>Costo evitado</h4><div class="math">\[C_{render}^{Template}=0,\qquad \Delta C_{render}=NG-0=NG\]</div><p>Solo normalizacion y concatenacion de strings.</p></div>
+      <div class="formula-card"><h4>Renderizado</h4><div class="math">\[P_i=R_S(x_i),\qquad S\subseteq\mathcal{D}\]</div><p>El prompt se construye mediante una plantilla.</p></div>
+      <div class="formula-card"><h4>Costo evitado</h4><div class="math">\[C_{render}^{Template}=0,\qquad \Delta C_{render}=NG-0=NG\]</div><p>El costo de generación corresponde a las llamadas a Ollama. Componer el prompt usa operaciones de texto.</p></div>
     </div>
   </section>
 
   <section class="section router">
-    <h3>ROUTER - Enrutamiento y sampling</h3>
+    <h3>ROUTER - Enrutamiento y muestreo</h3>
     <div class="formula-grid">
-      <div class="formula-card"><h4>Contrato de routing</h4><div class="math">\[\mathcal{R}(\tau,p)=(a,p',\theta)\]</div><p>\(\tau\): tarea, \(a\): algoritmo, \(\theta\): configuracion.</p></div>
+      <div class="formula-card"><h4>Contrato de enrutamiento</h4><div class="math">\[\mathcal{R}(\tau,p)=(a,p',\theta)\]</div><p>\(\tau\): tarea, \(a\): algoritmo, \(\theta\): configuracion.</p></div>
       <div class="formula-card"><h4>Progreso normalizado</h4><div class="math">\[\rho(t,G)=\begin{cases}0,&G\le1\\ \frac{t}{G-1},&G>1\end{cases},\qquad t\in\{0,\ldots,G-1\}\]</div></div>
-      <div class="formula-card"><h4>Sampling dinamico de influencia</h4><div class="math">\[T(t)=T_{start}-(T_{start}-T_{end})\rho(t,G)\]\[p_{top}(t)=p_{start}-(p_{start}-p_{end})\rho(t,G)\]</div><p>Defaults: \(T=0.70-0.20\rho\), \(p_{top}=0.95-0.05\rho\).</p></div>
-      <div class="formula-card"><h4>Anclas semanticas</h4><div class="math">\[n_y\le6\Rightarrow (T,p_{top})=(0.25,0.90)\]\[n_y>6\Rightarrow (T,p_{top})=(0.20,0.85)\]</div></div>
-      <div class="formula-card"><h4>Pool con baja evidencia</h4><div class="math">\[\operatorname{lowEvidence}=(n_y\le6)\lor(a_c<4)\]</div><p>Despues selecciona \((T,p_{top})\) por componente.</p></div>
+      <div class="formula-card"><h4>Muestreo dinámico de candidatos guiados</h4><div class="math">\[T(t)=T_{start}-(T_{start}-T_{end})\rho(t,G)\]\[p_{top}(t)=p_{start}-(p_{start}-p_{end})\rho(t,G)\]</div><p>Valores predeterminados \(T=0.70-0.20\rho\), \(p_{top}=0.95-0.05\rho\).</p></div>
+      <div class="formula-card"><h4>Anclas semánticas</h4><div class="math">\[n_y\le6\Rightarrow (T,p_{top})=(0.25,0.90)\]\[n_y>6\Rightarrow (T,p_{top})=(0.20,0.85)\]</div></div>
+      <div class="formula-card"><h4>Conjunto con poca evidencia</h4><div class="math">\[\operatorname{lowEvidence}=(n_y\le6)\lor(a_c<4)\]</div><p>Después selecciona \((T,p_{top})\) por componente.</p></div>
     </div>
   </section>
 
   <section class="section exec">
-    <h3>EXEC - Executor, Ollama y embeddings</h3>
+    <h3>EXEC - Ejecutor, Ollama y embeddings</h3>
     <div class="formula-grid">
-      <div class="formula-card"><h4>Ejecucion LLM</h4><div class="math">\[y=LLM(S_{\tau},U_{\tau}(p');\theta)\]</div><p>Ollama usa <code>stream=false</code> y sin historial conversacional.</p></div>
-      <div class="formula-card"><h4>Embedding</h4><div class="math">\[e=E(s)\in\mathbb{R}^{d_z}\]</div><p>SBERT batchado y cacheado.</p></div>
-      <div class="formula-card"><h4>Generacion sintetica</h4><div class="math">\[G_i=LLM(S_{gen},P_i;\theta_{gen}),\qquad T_{gen}=0.75,\quad p_{gen}=0.95\]</div></div>
+      <div class="formula-card"><h4>Ejecución LLM</h4><div class="math">\[y=LLM(S_{\tau},U_{\tau}(p');\theta)\]</div><p>Ollama recibe cada solicitud por separado, con <code>stream=false</code>.</p></div>
+      <div class="formula-card"><h4>Embedding</h4><div class="math">\[e=E(s)\in\mathbb{R}^{d_z}\]</div><p>SBERT calcula los embeddings en lotes y los guarda en caché.</p></div>
+      <div class="formula-card"><h4>Generación sintética</h4><div class="math">\[G_i=LLM(S_{gen},P_i;\theta_{gen}),\qquad T_{gen}=0.75,\quad p_{gen}=0.95\]</div></div>
     </div>
   </section>
 
   <section class="section init">
-    <h3>INIT - Poblacion inicial hibrida</h3>
+    <h3>INIT - Población inicial híbrida</h3>
     <div class="formula-grid">
-      <div class="formula-card"><h4>Tamano base de pools</h4><div class="math">\[c=\max\left(2,\operatorname{round}\left(\left(\frac{4N}{\prod_{d\in\mathcal{D}}\alpha_d}\right)^{1/D}\right)\right)\]</div></div>
-      <div class="formula-card"><h4>Tamano por componente</h4><div class="math">\[q_d=\lceil\alpha_d c\rceil,\qquad \prod_d q_d\ge4N\]</div><p>Si falta producto, se incrementa segun orden de expansion.</p></div>
-      <div class="formula-card"><h4>Producto minimo</h4><div class="math">\[\prod_{d\in\mathcal{D}}\lvert P_d\rvert\ge3N\]</div></div>
-      <div class="formula-card"><h4>Limite de combinaciones</h4><div class="math">\[M_{cand}=\min\left(\prod_d\lvert P_d\rvert,4N\right)\]</div></div>
+      <div class="formula-card"><h4>Tamaño base de los conjuntos</h4><div class="math">\[c=\max\left(2,\operatorname{round}\left(\left(\frac{4N}{\prod_{d\in\mathcal{D}}\alpha_d}\right)^{1/D}\right)\right)\]</div></div>
+      <div class="formula-card"><h4>Tamaño por componente</h4><div class="math">\[q_d=\lceil\alpha_d c\rceil,\qquad \prod_d q_d\ge4N\]</div><p>Si falta producto, se incrementa según orden de expansion.</p></div>
+      <div class="formula-card"><h4>Producto mínimo</h4><div class="math">\[\prod_{d\in\mathcal{D}}\lvert P_d\rvert\ge3N\]</div></div>
+      <div class="formula-card"><h4>Límite de combinaciones</h4><div class="math">\[M_{cand}=\min\left(\prod_d\lvert P_d\rvert,4N\right)\]</div></div>
       <div class="formula-card"><h4>Distancia entre prompts</h4><div class="math">\[d_P(P_i,P_j)=1-\operatorname{SimCos}(E(P_i),E(P_j))\]</div></div>
-      <div class="formula-card"><h4>Seleccion voraz max-min</h4><div class="math">\[P^*=\arg\max_{P_i\in C\setminus S}\min_{P_j\in S}d_P(P_i,P_j)\]</div><p>Reduce a \(\min(2N,M_{cand})\).</p></div>
-      <div class="formula-card"><h4>Ranking inicial final</h4><div class="math">\[\operatorname{rank}(x_i)=\operatorname{desc}(f_1(x_i),score_{div,prompt}(x_i))\]</div><p>Selecciona los primeros \(N\) textos validos.</p></div>
+      <div class="formula-card"><h4>Selección voraz max-min</h4><div class="math">\[P^*=\arg\max_{P_i\in C\setminus S}\min_{P_j\in S}d_P(P_i,P_j)\]</div><p>Reduce a \(\min(2N,M_{cand})\).</p></div>
+      <div class="formula-card"><h4>Ordenación al cerrar la inicialización</h4><div class="math">\[\operatorname{rank}(x_i)=\operatorname{desc}(f_1(x_i),score_{div,prompt}(x_i))\]</div><p>Selecciona los primeros \(N\) textos validos.</p></div>
     </div>
   </section>
 
   <section class="section obj">
-    <h3>OBJ - Objetivos y cache</h3>
+    <h3>OBJ - Objetivos y caché</h3>
     <div class="formula-grid">
       <div class="formula-card"><h4>Similitud coseno</h4><div class="math">\[\operatorname{SimCos}(u,v)=\frac{u^\top v}{\lVert u\rVert_2\lVert v\rVert_2}\]</div></div>
-      <div class="formula-card"><h4>Fidelidad semantica</h4><div class="math">\[f_1(x_i)=\operatorname{SimCos}(E(G_i),E(y_{ref}))\]</div></div>
-      <div class="formula-card"><h4>Diversidad semantica</h4><div class="math">\[f_2(x_i)=\frac{1}{N-1}\sum_{j\ne i}\left(1-\operatorname{SimCos}(E(G_i),E(G_j))\right)\]\[N\le1\Rightarrow f_2(x_i)=0\]</div></div>
-      <div class="formula-card"><h4>Conjunto de evaluacion MOPSO</h4><div class="math">\[S_t=\operatorname{unique}(P_{t+1}\cup PB_t\cup A_t)\]\[\operatorname{signature}(x)=\text{componentes normalizados de }x\]</div><p>La primera ocurrencia se conserva para evaluar \(f_2\).</p></div>
+      <div class="formula-card"><h4>Fidelidad semántica</h4><div class="math">\[f_1(x_i)=\operatorname{SimCos}(E(G_i),E(y_{ref}))\]</div></div>
+      <div class="formula-card"><h4>Diversidad semántica</h4><div class="math">\[f_2(x_i)=\frac{1}{m-1}\sum_{j\ne i}\left(1-\operatorname{SimCos}(E(G_i),E(G_j))\right)\]\[m\le1\Rightarrow f_2(x_i)=0\]</div><p>\(m\) es el tamaño del conjunto evaluado.</p></div>
+      <div class="formula-card"><h4>Conjuntos de comparación</h4><div class="math">\[P_{t+1}\]\[P_{t+1}\setminus\{x_i\}\text{ para evaluar }pbest_i\]\[\operatorname{unique}(A_t\cup P_{t+1})\]</div><p>La segunda expresión excluye el individuo con el mismo índice \(i\). En la unión del archivo, la deduplicación usa el vector semántico normalizado y prioriza la población actual.</p></div>
       <div class="formula-card"><h4>Matriz vectorizada</h4><div class="math">\[S=ZZ^\top,\qquad D_{ij}=1-S_{ij},\qquad D_{ii}=0\]</div></div>
-      <div class="formula-card"><h4>Clave robusta de cache</h4><div class="math">\[key=\operatorname{SHA256}(\{type,model,version,canonical(text)\})\]</div></div>
+      <div class="formula-card"><h4>Clave de caché</h4><div class="math">\[key=\operatorname{SHA256}(\{type,model,version,canonical(text)\})\]</div></div>
     </div>
   </section>
 
   <section class="section mopso">
-    <h3>MOPSO - Actualizacion discreta binarizada</h3>
+    <h3>MOPSO - Actualización discreta binarizada</h3>
     <div class="formula-grid">
-      <div class="formula-card"><h4>Componentes activas</h4><div class="math">\[\mathcal{D}_{active}=\mathcal{D}\setminus\mathcal{D}_{frozen},\qquad F=\lvert\mathcal{D}_{frozen}\rvert,\qquad 0\le F\le D\]</div><p>Si \(F=D\), MOPSO devuelve la poblacion inicial evaluada y el archivo inicial sin actualizaciones generacionales.</p></div>
-      <div class="formula-card"><h4>Distancia semantica en velocidad</h4><div class="math">\[\Delta(a,b)=\frac{1-\operatorname{SimCos}(E(a),E(b))}{2}\]</div><p class="status-ok">OK: coincide con la estrategia MOPSO-CD.</p></div>
+      <div class="formula-card"><h4>Componentes activos</h4><div class="math">\[\mathcal{D}_{active}=\mathcal{D}\setminus\mathcal{D}_{frozen},\qquad F=\lvert\mathcal{D}_{frozen}\rvert,\qquad 0\le F\le D\]</div><p>Si \(F=D\), MOPSO devuelve la población inicial evaluada y el archivo inicial sin actualizaciones generacionales.</p></div>
+      <div class="formula-card"><h4>Distancia semántica en velocidad</h4><div class="math">\[\Delta(a,b)=\frac{1-\operatorname{SimCos}(E(a),E(b))}{2}\]</div></div>
       <div class="formula-card"><h4>Inercia decreciente</h4><div class="math">\[\omega(t)=\omega_{max}-(\omega_{max}-\omega_{min})\rho(t,G)\]</div></div>
       <div class="formula-card"><h4>Turbulencia decreciente</h4><div class="math">\[p_{tur}(t)=p_{tur}^{max}-(p_{tur}^{max}-p_{tur}^{min})\rho(t,G)\]</div></div>
-      <div class="formula-card"><h4>Terminos de velocidad</h4><div class="math">\[s_{in}=\omega(t)v_{i,d}^{t}\]\[s_{cog}=c_1r_1\Delta(x_{i,d}^{t},pbest_{i,d}^{t})\]\[s_{soc}=c_2r_2\Delta(x_{i,d}^{t},L_{i,d}^{t})\]\[v_{raw}=s_{in}+s_{cog}+s_{soc}\]</div></div>
+      <div class="formula-card"><h4>Términos de velocidad</h4><div class="math">\[s_{in}=\omega(t)v_{i,d}^{t}\]\[s_{cog}=c_1r_1\Delta(x_{i,d}^{t},pbest_{i,d}^{t})\]\[s_{soc}=c_2r_2\Delta(x_{i,d}^{t},L_{i,d}^{t})\]\[v_{raw}=s_{in}+s_{cog}+s_{soc}\]</div></div>
       <div class="formula-card"><h4>Memoria de inercia</h4><div class="math">\[H_{i,d}^{t}=\{\text{movement},\text{target\_position},\text{accepted\_component},\text{iteration}\}\]</div><p>Se guarda solo tras movimientos cognitivos/sociales aceptados.</p></div>
       <div class="formula-card"><h4>Peso de inercia para seleccionar fuente</h4><div class="math">\[a_{in,i,d}^{t}=\begin{cases}\omega(t)\lvert v_{i,d}^{t}\rvert,&H_{i,d}^{t}\neq\varnothing\land H_{i,d}^{t}.\text{iteration}=t-1\\0,&\text{en otro caso}\end{cases}\]</div></div>
       <div class="formula-card"><h4>Objetivo de inercia</h4><div class="math">\[\text{movement}\leftarrow H_{i,d}^{t}.\text{movement}\]\[\text{target}\leftarrow H_{i,d}^{t}.\text{target\_position}[d]\]</div><p>La memoria se consume al seleccionar inercia y no crea una nueva cadena de inercia.</p></div>
-      <div class="formula-card"><h4>Clamp de velocidad</h4><div class="math">\[\hat v_{i,d}^{t+1}=\min(V_{max},\max(-V_{max},v_{raw}))\]</div></div>
-      <div class="formula-card"><h4>Transferencia V-shaped</h4><div class="math">\[q_{pso,i,d}^{t}=\lvert\tanh(\alpha\hat v_{i,d}^{t+1})\rvert\]</div></div>
+      <div class="formula-card"><h4>Límite de velocidad</h4><div class="math">\[\hat v_{i,d}^{t+1}=\min(V_{max},\max(-V_{max},v_{raw}))\]</div></div>
+      <div class="formula-card"><h4>Transferencia en forma de V</h4><div class="math">\[q_{pso,i,d}^{t}=\lvert\tanh(\alpha\hat v_{i,d}^{t+1})\rvert\]</div></div>
       <div class="formula-card"><h4>Probabilidad efectiva</h4><div class="math">\[q_{eff}=1-(1-q_{pso})(1-p_{tur})\]</div></div>
-      <div class="formula-card"><h4>Maximo de cambios</h4><div class="math">\[\lvert M_i^t\rvert\le D_{max}\le\lvert\mathcal{D}_{active}\rvert\]</div></div>
-      <div class="formula-card"><h4>Validacion guiada</h4><div class="math">\[\operatorname{SimCos}(E(c),E(target))>\operatorname{SimCos}(E(current),E(target))\]\[\max_{m\in Mem_d}\operatorname{SimCos}(E(c),E(m))<\tau_{dup}\]</div></div>
-      <div class="formula-card"><h4>Validacion de turbulencia</h4><div class="math">\[\tau_{tur}^{min}\le\operatorname{SimCos}(E(c),E(current))\le\tau_{tur}^{max}\]\[\max_{m\in Mem_d}\operatorname{SimCos}(E(c),E(m))<\tau_{dup}\]</div></div>
-      <div class="formula-card"><h4>Validacion texto generado</h4><div class="math">\[f_1(x_i)\ge\tau_{gen}^{min}\]\[\neg containsRefusal(G_i)\]</div><p>Si falla, se restaura la particula y se conserva la velocidad actualizada.</p></div>
+      <div class="formula-card"><h4>Máximo de cambios</h4><div class="math">\[\lvert M_i^t\rvert\le D_{max}\le\lvert\mathcal{D}_{active}\rvert\]</div></div>
+      <div class="formula-card"><h4>Validación guiada</h4><div class="math">\[\operatorname{SimCos}(E(c),E(target))>\operatorname{SimCos}(E(current),E(target))\]\[\max_{m\in Mem_d}\operatorname{SimCos}(E(c),E(m))<\tau_{dup}\]</div><p>El filtro de trayectoria añade una condición de avance relativo cuando <code>mopso.guided_trajectory_validation_enabled</code> está habilitado.</p></div>
+      <div class="formula-card"><h4>Validación de turbulencia</h4><div class="math">\[\tau_{tur}^{min}\le\operatorname{SimCos}(E(c),E(current))\le\tau_{tur}^{max}\]\[\max_{m\in Mem_d}\operatorname{SimCos}(E(c),E(m))<\tau_{dup}\]</div></div>
+      <div class="formula-card"><h4>Validación texto generado</h4><div class="math">\[f_1(x_i)\ge\tau_{gen}^{min}\]\[\neg containsRefusal(G_i)\]</div><p>Si falla, se restaura la partícula y se conserva la velocidad actualizada.</p></div>
     </div>
   </section>
 
   <section class="section archive">
-    <h3>ARCHIVE - Archivo externo, CD y lideres</h3>
+    <h3>ARCHIVE - Archivo externo, CD y líderes</h3>
     <div class="formula-grid">
       <div class="formula-card"><h4>Dominancia de Pareto</h4><div class="math">\[x\succ y\iff f_1(x)\ge f_1(y)\land f_2(x)\ge f_2(y)\land(f_1(x)>f_1(y)\lor f_2(x)>f_2(y))\]</div></div>
-      <div class="formula-card"><h4>Actualizacion de archivo</h4><div class="math">\[A^t=ND(A^{t-1}\cup P^t)\]</div></div>
-      <div class="formula-card"><h4>Tamano maximo</h4><div class="math">\[A_{max}=2N\]</div></div>
-      <div class="formula-card"><h4>Crowding distance</h4><div class="math">\[CD(x_r)\mathrel{+}= \frac{f_j(x_{r+1})-f_j(x_{r-1})}{f_j^{max}-f_j^{min}}\]</div><p>Extremos reciben \(\infty\).</p></div>
-      <div class="formula-card"><h4>Poda</h4><div class="math">\[\lvert A\rvert>A_{max}\Rightarrow \text{remove}\left(\arg\min_x CD(x)\right)\]</div></div>
-      <div class="formula-card"><h4>Torneo de lider</h4><div class="math">\[q_{eff}^{leader}=\min(q,\lvert A\rvert),\qquad q=3\]</div></div>
+      <div class="formula-card"><h4>Actualización de archivo</h4><div class="math">\[A^t=ND(A^{t-1}\cup P^t)\]</div></div>
+      <div class="formula-card"><h4>Tamaño máximo</h4><div class="math">\[A_{max}=\max(1,\lceil m_A N\rceil),\qquad m_A=0.7\]</div></div>
+      <div class="formula-card"><h4>Distancia de crowding</h4><div class="math">\[CD(x_r)\mathrel{+}= \frac{f_j(x_{r+1})-f_j(x_{r-1})}{f_j^{max}-f_j^{min}}\]</div><p>Las soluciones extremas reciben \(\infty\).</p></div>
+      <div class="formula-card"><h4>Poda</h4><div class="math">\[\lvert A\rvert>A_{max}\Rightarrow \operatorname{eliminar}\left(\arg\min_x CD(x)\right)\]</div></div>
+      <div class="formula-card"><h4>Torneo de líder</h4><div class="math">\[q_{eff}^{leader}=\min(q,\lvert A\rvert),\qquad q=5\]</div></div>
     </div>
   </section>
 
@@ -368,7 +338,7 @@
     <h3>PBEST - Dominancia y utilidad</h3>
     <div class="formula-grid">
       <div class="formula-card"><h4>Regla de pbest</h4><div class="math">\[x_{actual}\succ pbest_i\Rightarrow pbest_i\leftarrow x_{actual}\]\[pbest_i\succ x_{actual}\Rightarrow pbest_i\leftarrow pbest_i\]\[\text{incomparables}\Rightarrow \arg\max U(x)\]</div></div>
-      <div class="formula-card"><h4>Normalizacion teorica</h4><div class="math">\[\tilde f_1(x)=\frac{f_1(x)+1}{2},\qquad \tilde f_2(x)=\frac{f_2(x)}{2}\]</div></div>
+      <div class="formula-card"><h4>Normalización teórica</h4><div class="math">\[\tilde f_1(x)=\frac{f_1(x)+1}{2},\qquad \tilde f_2(x)=\frac{f_2(x)}{2}\]</div></div>
       <div class="formula-card"><h4>Utilidad auxiliar</h4><div class="math">\[U(x)=w_1\tilde f_1(x)+w_2\tilde f_2(x)\]\[w_1=w_2=0.5\Rightarrow U(x)=\frac{f_1(x)+1+f_2(x)}{4}\]</div></div>
     </div>
   </section>
@@ -377,18 +347,18 @@
     <h3>TURB - DistilBERT y WordNet/PPDB</h3>
     <div class="formula-grid">
       <div class="formula-card"><h4>Top-k preliminar</h4><div class="math">\[M_{tur}=3K_{cand}\]</div></div>
-      <div class="formula-card"><h4>Condicion de ruta</h4><div class="math">\[L_w\ge1\land R_w\ge1\Rightarrow distilbert\_fill\_mask\]\[\text{otro caso}\Rightarrow wordnet\_ppdb\]</div></div>
+      <div class="formula-card"><h4>Condición de ruta</h4><div class="math">\[L_w\ge1\land R_w\ge1\Rightarrow distilbert\_fill\_mask\]\[\text{otro caso}\Rightarrow wordnet\_ppdb\]</div></div>
       <div class="formula-card"><h4>Cantidad de variantes</h4><div class="math">\[\lvert C_K\rvert\le K_{cand}\]</div></div>
     </div>
   </section>
 
   <section class="section select">
-    <h3>SELECT - Filtro, Entropy Method, TOPSIS y MMR</h3>
+    <h3>SELECT - Filtro, método de entropía, TOPSIS y MMR</h3>
     <div class="formula-grid">
       <div class="formula-card"><h4>Filtro de similitud</h4><div class="math">\[\mathcal{C}=\{x_i\in\mathcal{F}:\tau_{min}\le F_1(x_i)\le\tau_{max}\}\]</div></div>
-      <div class="formula-card"><h4>Matriz de decision</h4><div class="math">\[A=[a_{ij}]\in\mathbb{R}^{n_f\times2},\qquad a_{i1}=F_1(x_i),\qquad a_{i2}=F_2(x_i)\]</div></div>
-      <div class="formula-card"><h4>Desplazamiento de columnas</h4><div class="math">\[\delta_j=\max(0,-\min_i a_{ij})+\varepsilon\]\[b_{ij}=a_{ij}+\delta_j\]</div><p class="status-ok">OK: \(\varepsilon\) entra en el desplazamiento positivo.</p></div>
-      <div class="formula-card"><h4>Pesos por entropia</h4><div class="math">\[p_{ij}=\frac{b_{ij}}{\sum_i b_{ij}},\qquad e_j=-\frac{1}{\ln n_f}\sum_i p_{ij}\ln p_{ij}\]\[d_j=1-e_j,\qquad w_j=\frac{d_j}{\sum_k d_k}\]</div></div>
+      <div class="formula-card"><h4>Matriz de decisión</h4><div class="math">\[A=[a_{ij}]\in\mathbb{R}^{n_f\times2},\qquad a_{i1}=F_1(x_i),\qquad a_{i2}=F_2(x_i)\]</div></div>
+      <div class="formula-card"><h4>Desplazamiento de columnas</h4><div class="math">\[\delta_j=\max(0,-\min_i a_{ij})+\varepsilon\]\[b_{ij}=a_{ij}+\delta_j\]</div></div>
+      <div class="formula-card"><h4>Pesos por entropía</h4><div class="math">\[p_{ij}=\frac{b_{ij}}{\sum_i b_{ij}},\qquad e_j=-\frac{1}{\ln n_f}\sum_i p_{ij}\ln p_{ij}\]\[d_j=1-e_j,\qquad w_j=\frac{d_j}{\sum_k d_k}\]</div></div>
       <div class="formula-card"><h4>TOPSIS</h4><div class="math">\[r_{ij}=\frac{a_{ij}}{\sqrt{\sum_i a_{ij}^2}},\qquad v_{ij}=w_jr_{ij}\]\[A_j^+=\max_i v_{ij},\qquad A_j^-=\min_i v_{ij}\]\[C_i=\frac{D_i^-}{D_i^++D_i^-}\]</div></div>
       <div class="formula-card"><h4>Redundancia no negativa</h4><div class="math">\[\operatorname{Sim}_+(u,v)=\max(0,\operatorname{SimCos}(u,v))\]</div></div>
       <div class="formula-card"><h4>MMR</h4><div class="math">\[\operatorname{MMR}(x)=\lambda C_x-(1-\lambda)\max_{y\in S}\operatorname{Sim}_+(E(G_x),E(G_y))\]</div></div>
@@ -397,92 +367,92 @@
   </section>
 
   <section class="section monitor">
-    <h3>MONITOR - Metricas observacionales</h3>
+    <h3>MONITOR - Métricas observacionales</h3>
     <div class="formula-grid">
-      <div class="formula-card"><h4>KMeans inertia</h4><div class="math">\[I=\frac{1}{n}\sum_i\lVert z_i-\mu_{cluster(i)}\rVert_2^2,\quad k=\min(5,n)\]</div><p>Usa SBERT all-MiniLM-L6-v2, embeddings normalizados, random_state=0 y n_init=10. No alimenta decisiones del optimizador.</p></div>
-      <div class="formula-card"><h4>Entropia conceptual</h4><div class="math">\[H_{ent}=H_2(C)/\log_2(N_{tokens})\]</div><p>\(C\) son lemas en minuscula de sustantivos, verbos y adjetivos, compatible con EVOLMD-MO.</p></div>
+      <div class="formula-card"><h4>Inercia de K-means</h4><div class="math">\[I=\frac{1}{n}\sum_i\lVert z_i-\mu_{cluster(i)}\rVert_2^2,\quad k=\min(5,n)\]</div><p>Usa SBERT all-MiniLM-L6-v2, embeddings normalizados, random_state=0 y n_init=10. No alimenta decisiones del optimizador.</p></div>
+      <div class="formula-card"><h4>Entropía conceptual</h4><div class="math">\[H_{ent}=H_2(C)/\log_2(N_{tokens})\]</div><p>\(C\) son lemas en minúscula de sustantivos, verbos y adjetivos, compatible con EVOLMD-MO.</p></div>
     </div>
   </section>
 
   <section class="section runtime">
-    <h3>RUNTIME - Logging de progreso</h3>
+    <h3>RUNTIME - Registro de progreso</h3>
     <div class="formula-grid">
-      <div class="formula-card"><h4>Normalizacion solo para HV/spread</h4><div class="math">\[x=\operatorname{clip}\left(\frac{f_1+1}{2},0,1\right)\]\[y=\operatorname{clip}\left(\frac{f_2}{2},0,1\right)\]</div><p>No cambia objetivos ni decisiones del optimizador.</p></div>
-      <div class="formula-card"><h4>Hypervolume</h4><div class="math">\[HV=\sum_k(x_k-x_{k-1})y_k,\qquad r=(0,0)\]</div><p>Usa puntos no dominados normalizados y colapsados por \(x\).</p></div>
-      <div class="formula-card"><h4>Spread</h4><div class="math">\[Spread=\frac{\sum_i |d_i-\bar d|}{m\bar d}\]</div><p>\(d_i\) son distancias consecutivas del frente normalizado.</p></div>
+      <div class="formula-card"><h4>Normalización para el hipervolumen</h4><div class="math">\[x=\operatorname{clip}\left(\frac{f_1+1}{2},0,1\right)\]\[y=\operatorname{clip}\left(\frac{f_2}{2},0,1\right)\]</div><p>Se usa para reportar el hipervolumen del archivo.</p></div>
+      <div class="formula-card"><h4>Hipervolumen</h4><div class="math">\[HV=\sum_k(x_k-x_{k-1})y_k,\qquad r=(0,0)\]</div><p>Usa puntos no dominados normalizados y colapsados por \(x\).</p></div>
     </div>
   </section>
 
   <section class="section checkpoint">
     <h3>CHECKPOINT - Escritura diferida</h3>
     <div class="formula-grid">
-      <div class="formula-card"><h4>Condicion de guardado</h4><div class="math">\[enabled\land(g\bmod I_{ckpt}=0)\Rightarrow save(g)\]</div><p>Desactivado por defecto.</p></div>
+      <div class="formula-card"><h4>Condición de guardado</h4><div class="math">\[enabled\land(g\bmod I_{ckpt}=0)\Rightarrow save(g)\]</div><p>Desactivado por defecto.</p></div>
     </div>
   </section>
 
-  <h2>Hiperparametros implementados</h2>
+  <h2>Hiperparámetros implementados</h2>
+  <p>Valores de <a href="configs/default.yaml"><code>configs/default.yaml</code></a>. Desde la CLI, usa <code>--set clave=valor</code> para modificarlos.</p>
   <table>
     <thead>
-      <tr><th>Grupo</th><th>Hiperparametro</th><th>Simbolo</th><th>Default</th><th>Config/CLI</th><th>Uso</th><th>Fidelidad</th></tr>
+      <tr><th>Grupo</th><th>Hiperparámetro</th><th>Símbolo</th><th>Valor predeterminado</th><th>Clave de configuración</th><th>Uso</th></tr>
     </thead>
     <tbody>
-      <tr class="model"><td>MODEL</td><td>Tamano poblacion</td><td>\(N\)</td><td>100</td><td><code>experiment.n</code>, <code>--n</code></td><td>Particulas/individuos.</td><td class="status-ok">OK</td></tr>
-      <tr class="model"><td>MODEL</td><td>Iteraciones</td><td>\(G\)</td><td>100</td><td><code>experiment.iterations</code>, <code>--iterations</code></td><td>Criterio de termino fijo.</td><td class="status-ok">OK</td></tr>
-      <tr class="model"><td>MODEL</td><td>Ejecuciones independientes</td><td>\(K_{runs}\)</td><td>3</td><td><code>experiment.runs</code>, <code>--runs</code></td><td>Comparabilidad experimental.</td><td class="status-ok">OK</td></tr>
-      <tr class="model"><td>MODEL</td><td>Semilla</td><td>\(seed\)</td><td>42</td><td><code>experiment.seed</code></td><td>Reproducibilidad.</td><td>Configurable</td></tr>
-      <tr class="model"><td>MODEL</td><td>Dominio</td><td>\(D_{gen}\)</td><td>social media messages related to crises and emergencies</td><td><code>experiment.domain</code></td><td>Dominio de prompts/pools.</td><td class="status-ok">OK</td></tr>
-      <tr class="model"><td>MODEL</td><td>Componentes</td><td>\(\mathcal{D}\)</td><td>role, topic, action</td><td><code>experiment.components</code></td><td>Dimensiones semanticas.</td><td class="status-ok">OK</td></tr>
-      <tr class="model"><td>MODEL</td><td>Congeladas</td><td>\(\mathcal{D}_{frozen}\)</td><td>vacio</td><td><code>experiment.frozen_components</code>, <code>--freeze-components</code></td><td>Se omiten en update, siguen en prompt.</td><td class="status-ok">OK</td></tr>
-      <tr class="router"><td>ROUTER</td><td>Modelo LLM por tarea</td><td>\(LLM_\tau\)</td><td>llama3.1:8b</td><td><code>router.task_models.*</code>, <code>--task-model</code></td><td>Tareas LLM.</td><td class="status-ok">OK</td></tr>
-      <tr class="router"><td>ROUTER</td><td>Opciones LLM</td><td>\(LLM_{opts}\)</td><td>llama3.1:8b, qwen3.5:2b, qwen3:4b-instruct-2507-q4_K_M, phi4-mini, ministral-3:3b, gemma4:e4b, qwen3.5:4b, qwen3.5:9b, lfm2.5:8b</td><td><code>ollama.model_options</code>; rutas en <code>router.task_models.*</code>, <code>router.phase_task_models.*.*</code>, <code>ollama.default_model</code></td><td>Tags configurables sin whitelist estricta.</td><td class="status-ok">OK</td></tr>
-      <tr class="router"><td>ROUTER</td><td>Umbral texto corto</td><td>\(n_y^{short}\)</td><td>6</td><td><code>router.llm_params.semantic_anchor_extraction.short_word_threshold</code></td><td>Anclas.</td><td class="status-ok">OK</td></tr>
-      <tr class="router"><td>ROUTER</td><td>Anclas short/long</td><td>\((T,p_{top})\)</td><td>(0.25,0.90)/(0.20,0.85)</td><td><code>router.llm_params.semantic_anchor_extraction</code></td><td>Sampling de anclas.</td><td class="status-ok">OK</td></tr>
-      <tr class="router"><td>ROUTER</td><td>Pool baja evidencia</td><td>\(n_y^{low},a_c^{low}\)</td><td>6, 4</td><td><code>router.llm_params.semantic_pool_generation</code></td><td>Sampling de pools.</td><td class="status-ok">OK</td></tr>
-      <tr class="router"><td>ROUTER</td><td>Sampling pools</td><td>\((T,p_{top})\)</td><td>role: (0.68,0.95)/(0.60,0.90); topic: (0.42,0.90)/(0.40,0.89); action: (0.58,0.94)/(0.50,0.90)</td><td><code>router.llm_params.semantic_pool_generation.components</code></td><td>Por componente y evidencia.</td><td class="status-ok">OK</td></tr>
-      <tr class="router"><td>ROUTER</td><td>Influencia</td><td>\(T_{start},T_{end},p_{start},p_{end}\)</td><td>0.70, 0.50, 0.95, 0.90</td><td><code>router.llm_params.semantic_component_influence_candidates</code></td><td>Schedule de candidatos guiados.</td><td class="status-ok">OK</td></tr>
-      <tr class="router"><td>ROUTER</td><td>Generacion sintetica</td><td>\(T_{gen},p_{gen}\)</td><td>0.75, 0.95</td><td><code>router.llm_params.synthetic_text_generation</code></td><td>LLM final.</td><td class="status-ok">OK</td></tr>
-      <tr class="exec"><td>EXEC</td><td>Ollama stream</td><td>\(stream\)</td><td>false</td><td><code>ollama.stream</code></td><td>Respuesta no streaming.</td><td class="status-ok">OK</td></tr>
-      <tr class="exec"><td>EXEC</td><td>Ollama thinking</td><td>\(think\)</td><td>false</td><td><code>router.llm_params.*.thinking</code>, fallback <code>ollama.think</code></td><td>Desactivado por defecto; cada tarea LLM puede activarlo.</td><td class="status-ok">OK</td></tr>
-      <tr class="exec"><td>EXEC</td><td>Timeout</td><td>\(timeout\)</td><td>120s</td><td><code>ollama.timeout_seconds</code></td><td>Timeout LLM.</td><td>Runtime</td></tr>
-      <tr class="exec"><td>EXEC</td><td>SBERT</td><td>\(E\)</td><td>all-MiniLM-L6-v2</td><td><code>models.sbert.default</code>, <code>--bert-model</code></td><td>Embeddings.</td><td class="status-ok">OK</td></tr>
-      <tr class="exec"><td>EXEC</td><td>Batch embeddings</td><td>\(B_E\)</td><td>64</td><td><code>models.sbert.batch_size</code></td><td>Batching SBERT.</td><td class="status-ok">OK</td></tr>
-      <tr class="exec"><td>EXEC</td><td>Version cache</td><td>\(v_E\)</td><td>sbert-v1</td><td><code>models.sbert.config_version</code></td><td>Clave robusta.</td><td class="status-ok">OK</td></tr>
-      <tr class="exec"><td>EXEC</td><td>DistilBERT</td><td>\(MLM\)</td><td>distilbert-base-uncased</td><td><code>models.distilbert.model</code></td><td>Fill-mask.</td><td class="status-ok">OK</td></tr>
-      <tr class="exec"><td>EXEC</td><td>Top-k multiplier</td><td>\(m_{tur}\)</td><td>3</td><td><code>models.distilbert.top_k_multiplier</code></td><td>\(M_{tur}=3K_{cand}\).</td><td class="status-ok">OK</td></tr>
-      <tr class="exec"><td>EXEC</td><td>spaCy</td><td>\(NLP\)</td><td>en_core_web_sm</td><td><code>models.spacy.model</code></td><td>Monitor.</td><td class="status-ok">OK</td></tr>
-      <tr class="exec"><td>EXEC</td><td>WordNet/PPDB</td><td>\(WN,PPDB\)</td><td>source: data/ppdb/ppdb-2.0-s-all; index: {venv}/var/binary_mopso_cd/ppdb_index.sqlite</td><td><code>models.wordnet.enabled</code>, <code>models.ppdb.*</code></td><td>Turbulencia fallback con indice SQLite local al environment.</td><td class="status-ok">OK</td></tr>
-      <tr class="init"><td>INIT</td><td>Alphas</td><td>\(\alpha_{role},\alpha_{topic},\alpha_{action}\)</td><td>1.4, 1.0, 1.2</td><td><code>semantic_components.rules.*.alpha</code></td><td>Tamano de pools.</td><td class="status-ok">OK</td></tr>
-      <tr class="init"><td>INIT</td><td>Max words</td><td>\(W_{role},W_{topic},W_{action}\)</td><td>6, 8, 6</td><td><code>semantic_components.rules.*.max_words</code></td><td>Validacion de componentes.</td><td class="status-ok">OK</td></tr>
-      <tr class="init"><td>INIT</td><td>Orden expansion</td><td>\(O_{exp}\)</td><td>role, action, topic</td><td><code>semantic_components.expansion_order</code></td><td>Expansion de pools.</td><td class="status-ok">OK</td></tr>
-      <tr class="init"><td>INIT</td><td>Multiplicadores</td><td>\(M_{cand}/N,M_{min}/N,M_{red}/N\)</td><td>4, 3, 2</td><td><code>initialization.*_multiplier</code></td><td>4N, 3N, 2N.</td><td class="status-ok">OK</td></tr>
-      <tr class="init"><td>INIT</td><td>Sentencias</td><td>\(S_{min},S_{max}\)</td><td>1, 4</td><td><code>initialization.generated_sentences_*</code></td><td>Validacion textos iniciales.</td><td class="status-ok">OK</td></tr>
-      <tr class="exec"><td>EXEC</td><td>Validacion texto generado</td><td>\(\tau_{gen}^{min}\)</td><td>0.05</td><td><code>generated_text_validation.tau_gen_min</code></td><td>Filtro de factibilidad.</td><td class="status-ok">OK</td></tr>
-      <tr class="mopso"><td>MOPSO</td><td>Archivo</td><td>\(A_{max}/N\)</td><td>2</td><td><code>mopso.archive_multiplier</code></td><td>\(A_{max}=2N\).</td><td class="status-ok">OK</td></tr>
-      <tr class="mopso"><td>MOPSO</td><td>Torneo lider</td><td>\(q\)</td><td>3</td><td><code>mopso.leader_tournament_size</code></td><td>Lider por CD.</td><td class="status-ok">OK</td></tr>
-      <tr class="mopso"><td>MOPSO</td><td>Cambios maximos</td><td>\(D_{max}\)</td><td>1</td><td><code>mopso.dmax</code></td><td>Componentes activas por particula/generacion cuando hay activas.</td><td class="status-ok">OK</td></tr>
-      <tr class="mopso"><td>MOPSO</td><td>Candidatos</td><td>\(K_{cand}\)</td><td>6</td><td><code>mopso.kcand</code></td><td>Variantes por operador.</td><td class="status-ok">OK</td></tr>
-      <tr class="mopso"><td>MOPSO</td><td>Inercia</td><td>\(\omega_{max},\omega_{min}\)</td><td>0.9, 0.4</td><td><code>mopso.omega_*</code></td><td>Schedule lineal con memoria consumible hacia objetivo anterior.</td><td class="status-ok">OK</td></tr>
-      <tr class="mopso"><td>MOPSO</td><td>Cognitivo/social</td><td>\(c_1,c_2\)</td><td>1.5, 1.5</td><td><code>mopso.c1</code>, <code>mopso.c2</code></td><td>Velocidad.</td><td class="status-ok">OK</td></tr>
-      <tr class="mopso"><td>MOPSO</td><td>Clamp y escala</td><td>\(V_{max},\alpha\)</td><td>4.0, 1</td><td><code>mopso.vmax</code>, <code>mopso.alpha</code></td><td>Transferencia V-shaped.</td><td class="status-ok">OK</td></tr>
-      <tr class="mopso"><td>MOPSO</td><td>Turbulencia</td><td>\(p_{tur}^{max},p_{tur}^{min}\)</td><td>0.07, 0.02</td><td><code>mopso.p_tur_*</code></td><td>Schedule lineal.</td><td class="status-ok">OK</td></tr>
-      <tr class="mopso"><td>MOPSO</td><td>Retries</td><td>\(K_{retry}\)</td><td>0</td><td><code>mopso.k_retry</code></td><td>Sin reintentos extra.</td><td class="status-ok">OK</td></tr>
-      <tr class="mopso"><td>MOPSO</td><td>Duplicados</td><td>\(\tau_{dup}\)</td><td>0.92</td><td><code>mopso.tau_dup</code></td><td>Filtro near-duplicate.</td><td class="status-ok">OK</td></tr>
-      <tr class="mopso"><td>MOPSO</td><td>Fidelidad turbulencia</td><td>\(\tau_{tur}^{min},\tau_{tur}^{max}\)</td><td>0.65, 0.90</td><td><code>mopso.tau_tur_*</code></td><td>Rango local de reemplazo.</td><td class="status-ok">OK</td></tr>
-      <tr class="pbest"><td>PBEST</td><td>Pesos utilidad</td><td>\(w_1,w_2\)</td><td>0.5, 0.5</td><td><code>mopso.utility_weights</code></td><td>Desempate pbest.</td><td class="status-ok">OK</td></tr>
-      <tr class="select"><td>SELECT</td><td>Seleccion activa</td><td>\(sel\)</td><td>true</td><td><code>selection.enabled</code>, <code>--disable-selection</code></td><td>Post-procesamiento final.</td><td class="status-ok">OK</td></tr>
-      <tr class="select"><td>SELECT</td><td>Cantidad final</td><td>\(K_{sel}\)</td><td>5</td><td><code>selection.k</code></td><td>Soluciones finales.</td><td class="status-ok">OK</td></tr>
-      <tr class="select"><td>SELECT</td><td>Filtro F1</td><td>\(\tau_{min},\tau_{max}\)</td><td>0.20, 0.94</td><td><code>selection.tau_min</code>, <code>selection.tau_max</code></td><td>Filtro de similitud.</td><td class="status-ok">OK</td></tr>
-      <tr class="select"><td>SELECT</td><td>MMR lambda</td><td>\(\lambda_{MMR}\)</td><td>0.35</td><td><code>selection.lambda_mmr</code></td><td>Relevancia vs redundancia.</td><td class="status-ok">OK</td></tr>
-      <tr class="select"><td>SELECT</td><td>Entropy epsilon</td><td>\(\varepsilon\)</td><td>0.0001</td><td><code>selection.epsilon</code></td><td>Desplazamiento positivo para Entropy Method.</td><td class="status-ok">OK</td></tr>
-      <tr class="monitor"><td>MONITOR</td><td>Monitor</td><td>\(mon\)</td><td>true</td><td><code>monitor.enabled</code></td><td>Metricas externas.</td><td class="status-ok">OK</td></tr>
-      <tr class="monitor"><td>MONITOR</td><td>KMeans clusters</td><td>\(k_{km}\)</td><td>min(5,n)</td><td><code>EVOLMD_MO_KMEANS_CLUSTERS</code></td><td>Inertia compatible con EVOLMD-MO.</td><td class="status-ok">OK</td></tr>
-      <tr class="checkpoint"><td>CHECKPOINT</td><td>Checkpoint activo</td><td>\(ckpt\)</td><td>false</td><td><code>checkpoint.enabled</code></td><td>Desactivado por defecto.</td><td class="status-ok">OK</td></tr>
-      <tr class="checkpoint"><td>CHECKPOINT</td><td>Intervalo</td><td>\(I_{ckpt}\)</td><td>1</td><td><code>checkpoint.interval</code>, <code>--checkpoint-every</code></td><td>Cadencia si esta activo.</td><td class="status-ok">OK</td></tr>
-      <tr class="runtime"><td>RUNTIME</td><td>Output base</td><td>\(outdir\)</td><td>exec</td><td><code>runtime.outdir_base</code>, <code>--outdir-base</code></td><td>Carpetas EVOLMD-MO.</td><td class="status-ok">OK</td></tr>
-      <tr class="runtime"><td>RUNTIME</td><td>Resume</td><td>\(resume\)</td><td>null</td><td><code>runtime.resume_from</code>, <code>--resume-from</code></td><td>Reanudar corrida.</td><td class="status-ok">OK</td></tr>
-      <tr class="runtime"><td>RUNTIME</td><td>Cache embeddings</td><td>\(cache_E\)</td><td>embedding_cache.json</td><td><code>runtime.embedding_cache_file</code></td><td>Cache persistente.</td><td class="status-ok">OK</td></tr>
-      <tr class="runtime"><td>RUNTIME</td><td>Carga eager</td><td>\(load_{eager}\)</td><td>true</td><td><code>runtime.eager_load_models</code></td><td>Carga recursos pesados una vez.</td><td class="status-ok">OK</td></tr>
-      <tr class="runtime"><td>RUNTIME</td><td>Logging progreso</td><td>\(log\)</td><td>true/runtime.log</td><td><code>logging.*</code></td><td>Inicio, generacion, modificadas, HV, spread, fin y errores sin costo de modelos.</td><td class="status-ok">OK</td></tr>
+      <tr class="model"><td>MODEL</td><td>Tamaño población</td><td>\(N\)</td><td>100</td><td><code>experiment.n</code></td><td>Particulas/individuos.</td></tr>
+      <tr class="model"><td>MODEL</td><td>Iteraciones</td><td>\(G\)</td><td>100</td><td><code>experiment.iterations</code></td><td>Criterio de término fijo.</td></tr>
+      <tr class="model"><td>MODEL</td><td>Ejecuciones independientes</td><td>\(K_{runs}\)</td><td>3</td><td><code>experiment.runs</code></td><td>Comparabilidad experimental.</td></tr>
+      <tr class="model"><td>MODEL</td><td>Semilla</td><td>\(seed\)</td><td>42</td><td><code>experiment.seed</code></td><td>Reproducibilidad.</td></tr>
+      <tr class="model"><td>MODEL</td><td>Dominio</td><td>\(D_{gen}\)</td><td>social media messages related to crises and emergencies</td><td><code>experiment.domain</code></td><td>Dominio de los prompts y conjuntos de valores.</td></tr>
+      <tr class="model"><td>MODEL</td><td>Componentes</td><td>\(\mathcal{D}\)</td><td>role, topic, action</td><td><code>experiment.components</code></td><td>Dimensiones semanticas.</td></tr>
+      <tr class="model"><td>MODEL</td><td>Componentes congelados</td><td>\(\mathcal{D}_{frozen}\)</td><td><code>role</code></td><td><code>experiment.frozen_components</code></td><td>Conservan su valor inicial en el prompt.</td></tr>
+      <tr class="router"><td>ROUTER</td><td>Modelo LLM por tarea</td><td>\(LLM_\tau\)</td><td><code>llama3.1:8b</code> y <code>gemma4:e4b</code></td><td><code>router.task_models.*</code></td><td>Gemma selecciona las anclas centrales. Llama ejecuta las demás tareas.</td></tr>
+      <tr class="router"><td>ROUTER</td><td>Opciones LLM</td><td>\(LLM_{opts}\)</td><td>llama3, llama3.1:8b, qwen3.5:2b, qwen3:4b-instruct-2507-q4_K_M, phi4-mini, ministral-3:3b, gemma4:e4b, qwen3.5:4b, qwen3.5:9b, lfm2.5:8b</td><td><code>ollama.model_options</code>; rutas en <code>router.task_models.*</code>, <code>router.phase_task_models.*.*</code>, <code>ollama.default_model</code></td><td>Etiquetas de los modelos disponibles para cada tarea.</td></tr>
+      <tr class="router"><td>ROUTER</td><td>Umbral de texto corto</td><td>\(n_y^{short}\)</td><td>6</td><td><code>router.llm_params.semantic_anchor_extraction.short_word_threshold</code></td><td>Anclas.</td></tr>
+      <tr class="router"><td>ROUTER</td><td>Anclas para referencias cortas y largas</td><td>\((T,p_{top})\)</td><td>(0.25,0.90)/(0.20,0.85)</td><td><code>router.llm_params.semantic_anchor_extraction</code></td><td>Muestreo de anclas.</td></tr>
+      <tr class="router"><td>ROUTER</td><td>Conjuntos con poca evidencia</td><td>\(n_y^{low},a_c^{low}\)</td><td>6, 4</td><td><code>router.llm_params.semantic_pool_generation</code></td><td>Muestreo de valores de los componentes.</td></tr>
+      <tr class="router"><td>ROUTER</td><td>Muestreo de conjuntos</td><td>\((T,p_{top})\)</td><td>role: (0.68,0.95)/(0.60,0.90); topic: (0.42,0.90)/(0.40,0.89); action: (0.58,0.94)/(0.50,0.90)</td><td><code>router.llm_params.semantic_pool_generation.components</code></td><td>Por componente y evidencia.</td></tr>
+      <tr class="router"><td>ROUTER</td><td>Influencia</td><td>\(T_{start},T_{end},p_{start},p_{end}\)</td><td>0.70, 0.50, 0.95, 0.90</td><td><code>router.llm_params.semantic_component_influence_candidates</code></td><td>Evolución de candidatos guiados.</td></tr>
+      <tr class="router"><td>ROUTER</td><td>Generación sintética</td><td>\(T_{gen},p_{gen}\)</td><td>0.75, 0.95</td><td><code>router.llm_params.synthetic_text_generation</code></td><td>LLM final.</td></tr>
+      <tr class="exec"><td>EXEC</td><td>Transmisión de respuesta de Ollama</td><td>\(stream\)</td><td>false</td><td><code>ollama.stream</code></td><td>Respuesta completa por llamada.</td></tr>
+      <tr class="exec"><td>EXEC</td><td>Razonamiento de Ollama (<code>think</code>)</td><td>\(think\)</td><td><code>high</code> para anclas centrales y <code>false</code> para las otras tareas</td><td><code>router.task_thinking.*</code>, <code>router.llm_params.*.thinking</code>, <code>ollama.think</code></td><td>Configura el razonamiento para modelos compatibles.</td></tr>
+      <tr class="exec"><td>EXEC</td><td>Tiempo de espera</td><td>\(timeout\)</td><td>600 s</td><td><code>ollama.timeout_seconds</code></td><td>Tiempo máximo por solicitud a Ollama.</td></tr>
+      <tr class="exec"><td>EXEC</td><td>SBERT</td><td>\(E\)</td><td>all-MiniLM-L6-v2</td><td><code>models.sbert.default</code></td><td>Embeddings.</td></tr>
+      <tr class="exec"><td>EXEC</td><td>Tamaño del lote de embeddings</td><td>\(B_E\)</td><td>64</td><td><code>models.sbert.batch_size</code></td><td>Agrupa las llamadas al codificador SBERT.</td></tr>
+      <tr class="exec"><td>EXEC</td><td>Versión de caché</td><td>\(v_E\)</td><td>sbert-v1</td><td><code>models.sbert.config_version</code></td><td>Incluida en la clave de caché.</td></tr>
+      <tr class="exec"><td>EXEC</td><td>DistilBERT</td><td>\(MLM\)</td><td>distilbert-base-uncased</td><td><code>models.distilbert.model</code></td><td>Genera alternativas para una palabra enmascarada.</td></tr>
+      <tr class="exec"><td>EXEC</td><td>Multiplicador de candidatos preliminares</td><td>\(m_{tur}\)</td><td>3</td><td><code>models.distilbert.top_k_multiplier</code></td><td>\(M_{tur}=3K_{cand}\).</td></tr>
+      <tr class="exec"><td>EXEC</td><td>spaCy</td><td>\(NLP\)</td><td>en_core_web_sm</td><td><code>models.spacy.model</code></td><td>Procesamiento lingüístico para el monitor y la turbulencia léxica.</td></tr>
+      <tr class="exec"><td>EXEC</td><td>WordNet/PPDB</td><td>\(WN,PPDB\)</td><td>Archivo <code>data/ppdb/ppdb-2.0-s-all</code> e índice <code>{venv}/var/binary_mopso_cd/ppdb_index.sqlite</code></td><td><code>models.wordnet.enabled</code>, <code>models.ppdb.*</code></td><td>Sustituciones léxicas de WordNet con respaldo de PPDB en SQLite.</td></tr>
+      <tr class="init"><td>INIT</td><td>Pesos por componente</td><td>\(\alpha_{role},\alpha_{topic},\alpha_{action}\)</td><td>1.4, 1.0, 1.2</td><td><code>semantic_components.rules.*.alpha</code></td><td>Tamaño de los conjuntos por componente.</td></tr>
+      <tr class="init"><td>INIT</td><td>Máximo de palabras</td><td>\(W_{role},W_{topic},W_{action}\)</td><td>6, 8, 6</td><td><code>semantic_components.rules.*.max_words</code></td><td>Validación de componentes.</td></tr>
+      <tr class="init"><td>INIT</td><td>Orden expansión</td><td>\(O_{exp}\)</td><td>role, action, topic</td><td><code>semantic_components.expansion_order</code></td><td>Expansión de los conjuntos.</td></tr>
+      <tr class="init"><td>INIT</td><td>Multiplicadores</td><td>\(M_{cand}/N,M_{min}/N,M_{red}/N\)</td><td>4, 3, 2</td><td><code>initialization.*_multiplier</code></td><td>4N, 3N, 2N.</td></tr>
+      <tr class="init"><td>INIT</td><td>Oraciones</td><td>\(S_{min},S_{max}\)</td><td>1, 4</td><td><code>initialization.generated_sentences_*</code></td><td>Validación de los textos iniciales.</td></tr>
+      <tr class="exec"><td>EXEC</td><td>Validación texto generado</td><td>\(\tau_{gen}^{min}\)</td><td>0.05</td><td><code>generated_text_validation.tau_gen_min</code></td><td>Filtro de factibilidad.</td></tr>
+      <tr class="mopso"><td>MOPSO</td><td>Archivo</td><td>\(m_A\)</td><td>0.7</td><td><code>mopso.archive_multiplier</code></td><td>Multiplica el tamaño de la población para calcular la cota del archivo.</td></tr>
+      <tr class="mopso"><td>MOPSO</td><td>Torneo para elegir líder</td><td>\(q\)</td><td>5</td><td><code>mopso.leader_tournament_size</code></td><td>Selecciona por distancia de crowding.</td></tr>
+      <tr class="mopso"><td>MOPSO</td><td>Cambios máximos</td><td>\(D_{max}\)</td><td>1</td><td><code>mopso.dmax</code></td><td>Componentes activos por particula/generacion cuando hay activas.</td></tr>
+      <tr class="mopso"><td>MOPSO</td><td>Candidatos</td><td>\(K_{cand}\)</td><td>6</td><td><code>mopso.kcand</code></td><td>Variantes por operador.</td></tr>
+      <tr class="mopso"><td>MOPSO</td><td>Inercia</td><td>\(\omega_{max},\omega_{min}\)</td><td>0.9, 0.4</td><td><code>mopso.omega_*</code></td><td>Evolución lineal con memoria de un movimiento anterior.</td></tr>
+      <tr class="mopso"><td>MOPSO</td><td>Cognitivo/social</td><td>\(c_1,c_2\)</td><td>1.25, 1.75</td><td><code>mopso.c1</code>, <code>mopso.c2</code></td><td>Velocidad.</td></tr>
+      <tr class="mopso"><td>MOPSO</td><td>Límite y escala</td><td>\(V_{max},\alpha\)</td><td>4.0, 0.3</td><td><code>mopso.vmax</code>, <code>mopso.alpha</code></td><td>Transferencia en forma de V.</td></tr>
+      <tr class="mopso"><td>MOPSO</td><td>Turbulencia</td><td>\(p_{tur}^{max},p_{tur}^{min}\)</td><td>0.08, 0.02</td><td><code>mopso.p_tur_*</code></td><td>Evolución lineal.</td></tr>
+      <tr class="mopso"><td>MOPSO</td><td>Reintentos</td><td>\(K_{retry}\)</td><td>0</td><td><code>mopso.k_retry</code></td><td>Sin reintentos extra.</td></tr>
+      <tr class="mopso"><td>MOPSO</td><td>Duplicados</td><td>\(\tau_{dup}\)</td><td>0.92</td><td><code>mopso.tau_dup</code></td><td>Filtro de componentes casi duplicados.</td></tr>
+      <tr class="mopso"><td>MOPSO</td><td>Fidelidad turbulencia</td><td>\(\tau_{tur}^{min},\tau_{tur}^{max}\)</td><td>0.60, 0.85</td><td><code>mopso.tau_tur_*</code></td><td>Rango local de reemplazo.</td></tr>
+      <tr class="pbest"><td>PBEST</td><td>Pesos de la utilidad</td><td>\(w_1,w_2\)</td><td>0.5, 0.5</td><td><code>mopso.utility_weights</code></td><td>Desempate de la mejor posición personal.</td></tr>
+      <tr class="select"><td>SELECT</td><td>Selección activa</td><td>\(sel\)</td><td>true</td><td><code>selection.enabled</code></td><td>Procesamiento final.</td></tr>
+      <tr class="select"><td>SELECT</td><td>Cantidad final</td><td>\(K_{sel}\)</td><td>5</td><td><code>selection.k</code></td><td>Soluciones finales.</td></tr>
+      <tr class="select"><td>SELECT</td><td>Filtro F1</td><td>\(\tau_{min},\tau_{max}\)</td><td>0.20, 0.94</td><td><code>selection.tau_min</code>, <code>selection.tau_max</code></td><td>Filtro de similitud.</td></tr>
+      <tr class="select"><td>SELECT</td><td>Lambda de MMR</td><td>\(\lambda_{MMR}\)</td><td>0.35</td><td><code>selection.lambda_mmr</code></td><td>Equilibra relevancia y redundancia.</td></tr>
+      <tr class="select"><td>SELECT</td><td>Épsilon de entropía</td><td>\(\varepsilon\)</td><td>0.0001</td><td><code>selection.epsilon</code></td><td>Desplazamiento positivo para Entropy Method.</td></tr>
+      <tr class="monitor"><td>MONITOR</td><td>Monitor</td><td>\(mon\)</td><td>true</td><td><code>monitor.enabled</code></td><td>Métricas externas.</td></tr>
+      <tr class="monitor"><td>MONITOR</td><td>Grupos de K-means</td><td>\(k_{km}\)</td><td>min(5,n)</td><td><code>EVOLMD_MO_KMEANS_CLUSTERS</code></td><td>Inercia compatible con EVOLMD-MO.</td></tr>
+      <tr class="checkpoint"><td>CHECKPOINT</td><td>Checkpoint activo</td><td>\(ckpt\)</td><td>false</td><td><code>checkpoint.enabled</code></td><td>Desactivado por defecto.</td></tr>
+      <tr class="checkpoint"><td>CHECKPOINT</td><td>Intervalo</td><td>\(I_{ckpt}\)</td><td>1</td><td><code>checkpoint.interval</code></td><td>Frecuencia de guardado cuando se habilita.</td></tr>
+      <tr class="runtime"><td>RUNTIME</td><td>Directorio base de salida</td><td>\(outdir\)</td><td>exec</td><td><code>runtime.outdir_base</code></td><td>Carpetas EVOLMD-MO.</td></tr>
+      <tr class="runtime"><td>RUNTIME</td><td>Reanudación</td><td>\(resume\)</td><td>null</td><td><code>runtime.resume_from</code></td><td>Reanudar corrida.</td></tr>
+      <tr class="runtime"><td>RUNTIME</td><td>Caché de embeddings</td><td>\(cache_E\)</td><td>embedding_cache.json</td><td><code>runtime.embedding_cache_file</code></td><td>Cache persistente.</td></tr>
+      <tr class="runtime"><td>RUNTIME</td><td>Carga anticipada</td><td>\(load_{eager}\)</td><td>true</td><td><code>runtime.eager_load_models</code></td><td>Carga los recursos semánticos al iniciar.</td></tr>
+      <tr class="runtime"><td>RUNTIME</td><td>Registro de progreso</td><td>\(log\)</td><td>true/runtime.log</td><td><code>logging.*</code></td><td>Registra el avance, las partículas modificadas, el hipervolumen y los errores.</td></tr>
     </tbody>
   </table>
 </main>
