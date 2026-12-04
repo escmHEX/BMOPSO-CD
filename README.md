@@ -15,8 +15,8 @@ recorrer el código siguiendo el capítulo 3, consulta las
 
 ## Requisitos
 
-- **Python 3.13 de 64 bits.** La memoria registra Python 3.13.13 en Ubuntu 24.04 LTS. La instalación
-  de abajo usa el entorno virtual del repositorio y quedó verificada también en Windows 11. Ollama
+- **Python 3.13 de 64 bits.** La memoria registra Python 3.13.13 en Ubuntu 24.04 LTS.
+  La ejecución breve de esta guía se comprobó en Windows 11 y Ubuntu 24.04 LTS bajo WSL 2. Ollama
   ofrece [instalador de Windows](https://docs.ollama.com/windows),
   [instalación en Linux](https://docs.ollama.com/linux) e
   [instalador de macOS](https://docs.ollama.com/macos). La ejecución completa del motor en macOS
@@ -34,6 +34,9 @@ recorrer el código siguiendo el capítulo 3, consulta las
   primera vez y luego reutilizan la caché.
 
 ## 1. Clonar e instalar dependencias de Python
+
+En Windows, abre una terminal en una carpeta de trabajo con ruta corta, por ejemplo `C:\src`, antes
+de clonar. Algunas dependencias de Python crean rutas largas dentro de `.venv`.
 
 ```text
 git clone --branch dev https://github.com/escmHEX/BMOPSO-CD.git
