@@ -104,7 +104,7 @@ Por ejemplo, el perfil de `lfm2.5:8b` retira las etiquetas
 `<think>...</think>` de `message.content`.
 
 El hipervolumen del archivo, la inercia de K-means y la entropía conceptual
-sirven para observar la ejecución. El [README](README.md#configuración-y-resultados)
+sirven para observar la ejecución. La [guía de uso](USO.md#leer-los-resultados)
 describe los archivos de salida y los checkpoints.
 
 ## Comparación experimental

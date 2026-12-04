@@ -10,8 +10,8 @@ de entropía, TOPSIS y MMR.
 Este repositorio permite ejecutar el motor para una referencia. El
 [repositorio de experimentos](https://github.com/escmHEX/BMOPSO-CD-gen-experiments/tree/dev) prepara
 y ejecuta lotes, organiza las comparaciones con los otros métodos y consolida los resultados. Para
-recorrer el código siguiendo el capítulo 3, consulta las
-[notas de implementación](IMPLEMENTATION_NOTES.md).
+ejecutar tus propias corridas y leer sus resultados, consulta la [guía de uso del motor](USO.md).
+Las [notas de implementación](IMPLEMENTATION_NOTES.md) relacionan el código con el capítulo 3.
 
 ## Requisitos
 
@@ -203,34 +203,12 @@ sigue el
 [flujo de lotes y comparaciones](https://github.com/escmHEX/BMOPSO-CD-gen-experiments/tree/dev) y
 revisa el presupuesto de cada escenario.
 
-## Configuración y resultados
+## Uso del motor
 
-La CLI se ejecuta desde la raíz porque lee `configs/default.yaml` en el directorio actual. `--config`
-superpone un archivo YAML. Cada `--set ruta=valor` posterior sobrescribe una clave existente y
-analiza el valor como YAML.
+La [guía de uso](USO.md) explica cómo ejecutar con otro texto de referencia, ajustar el presupuesto,
+encontrar los resultados y reanudar desde un checkpoint.
 
-| Clave | Uso |
-| --- | --- |
-| `experiment.n`, `experiment.iterations`, `experiment.runs`, `experiment.seed` | Fijan el presupuesto y la primera semilla. |
-| `experiment.frozen_components` | Lista de componentes que conservan su valor de la población inicial. |
-| `initialization.population_input_path`, `initialization.reference_context_input_path` | Reutilizan `data_initial_population.json` y `reference_context.json` para comparar escenarios con el mismo punto de partida. |
-| `selection.enabled`, `selection.k` | Controlan la selección final y su tamaño máximo. |
-| `runtime.outdir_base` | Define el directorio padre de las ejecuciones, `exec/` por defecto. |
-| `checkpoint.enabled`, `checkpoint.interval`, `runtime.resume_from` | Guardan el estado de optimización y permiten reanudar con `generation_*.json`. Usa la misma referencia y conserva la configuración correspondiente. |
-
-Cada ejecución tiene su propio directorio de salida.
-
-| Archivo | Contenido |
-| --- | --- |
-| `reference.txt`, `config_effective.yaml` | Texto de entrada y parámetros resueltos, incluida la semilla de la ejecución. |
-| `reference_context.json`, `data_initial_population.json` | Anclas semánticas y población inicial con sus componentes, prompts, textos y objetivos. `data_inicial_evaluada.json` conserva el nombre equivalente del formato experimental. |
-| `population_evaluated.json`, `pareto_front.json` | Población final y soluciones no dominadas del archivo externo. |
-| `pareto_ranked.json`, `final_selection_hybrid.json` | Orden según TOPSIS tras el filtro de fidelidad y selección diversificada mediante MMR, si está habilitada. |
-| `evolucion_metricas.csv`, `archive_history.jsonl` | Evolución por generación y cambios del archivo externo. |
-| `monitor_metrics.csv` | Métricas observacionales, como inercia de K-means y entropía de entidades, con el monitor habilitado. |
-| `runtime.log`, `runtime.txt`, `llm_calls.jsonl`, `cost_metrics.json` | Progreso, tiempo y llamadas a Ollama con sus recuentos de tokens cuando están disponibles. |
-
-### Si una ejecución se interrumpe
+## Si una ejecución se interrumpe
 
 | Mensaje o síntoma | Comprobación |
 | --- | --- |
