@@ -53,18 +53,18 @@ def test_checkpoint_interval_validation_only_when_enabled(test_config):
         test_config.validate()
 
 
-def test_mopso_default_hyperparameters_match_strategy(test_config):
-    settings = MOPSOSettings.from_config(test_config)
+def test_mopso_default_hyperparameters_match_strategy():
+    settings = MOPSOSettings.from_config(RuntimeConfig.load())
     assert settings.archive_multiplier == 0.7
     assert settings.kcand == 6
-    assert settings.alpha == 1.0
+    assert settings.alpha == 0.3
     assert settings.p_tur_max == 0.08
     assert settings.p_tur_min == 0.02
     assert settings.p_anchor_enabled is True
     assert settings.p_anchor_min == 0.05
     assert settings.p_anchor_max == 0.40
     assert settings.guided_trajectory_validation_enabled is True
-    assert settings.guided_trajectory_relative_margin == pytest.approx(0.40)
+    assert settings.guided_trajectory_relative_margin == pytest.approx(0.85)
     assert settings.guided_candidate_diagnostics_enabled is True
     assert settings.guided_candidate_rejection_count_reasons == {
         "empty_candidate": False,
@@ -78,11 +78,11 @@ def test_mopso_default_hyperparameters_match_strategy(test_config):
     }
 
 
-def test_parallelism_defaults_match_strategy(test_config):
-    settings = ParallelismSettings.from_config(test_config)
+def test_parallelism_defaults_match_strategy():
+    settings = ParallelismSettings.from_config(RuntimeConfig.load())
     assert settings.enabled is True
-    assert settings.particle_update_max_concurrent == 10
-    assert settings.initial_text_generation_max_concurrent == 10
+    assert settings.particle_update_max_concurrent == 20
+    assert settings.initial_text_generation_max_concurrent == 20
 
 
 def test_monitor_is_enabled_by_default_in_repo_configs():
