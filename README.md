@@ -142,6 +142,17 @@ PPDB 2.0 es una base de paráfrasis en inglés. La memoria usa la distribución 
 archivo extraído en `data/ppdb/ppdb-2.0-s-all`. La publicación de referencia es
 [Pavlick et al., PPDB 2.0](https://aclanthology.org/P15-2070/).
 
+En una instalación limpia de Ubuntu 24.04 bajo WSL, la descarga directa de Kaggle devolvió
+`HTTP 404` y funcionó al usar `curl --http1.1 -4`. Si te ocurre, ejecuta estos comandos desde la
+raíz del clon con el entorno virtual activo. La descarga directa usa el ZIP público de Kaggle.
+
+```bash
+mkdir -p data/ppdb
+curl --http1.1 -4 -fsSL --retry 3 --output "$HOME/ppdb.zip" \
+  https://www.kaggle.com/api/v1/datasets/download/cudawarrior/ppdb-2-0-s-all
+python -m zipfile -e "$HOME/ppdb.zip" data/ppdb
+```
+
 Si usas la CLI de Kaggle, instala el paquete `kaggle` en el entorno virtual y
 autentícate antes de descargar. Puedes ejecutar `kaggle auth login` o generar
 un token en [los ajustes de tu cuenta Kaggle](https://www.kaggle.com/settings/api)
