@@ -31,8 +31,8 @@ Las [notas de implementación](IMPLEMENTATION_NOTES.md) relacionan el código co
 
 ## 1. Clonar e instalar dependencias de Python
 
-En Windows, abre PowerShell en una carpeta de trabajo con ruta corta, por ejemplo `C:\src`, antes
-de clonar. Algunas dependencias de Python crean rutas largas dentro de `.venv`.
+En Windows, abre PowerShell en una carpeta con ruta física corta, como `C:\src`, antes de clonar.
+Python y sus instaladores pueden resolver la ruta original de una unidad creada con `subst`.
 
 ```text
 git clone --branch dev https://github.com/escmHEX/BMOPSO-CD.git
@@ -67,7 +67,9 @@ otra estrategia de turbulencia por relleno de máscaras.
 
 ## 2. Iniciar Ollama y descargar los modelos
 
-En Windows, instala Ollama y ábrelo desde Inicio. En Ubuntu, inicia el servicio con
+En Windows, instala Ollama y ábrelo desde Inicio. Si usas el ZIP `ollama-windows-amd64.zip` de la
+misma versión, extrae su contenido en una carpeta, añádela al `PATH` de la sesión y ejecuta
+`ollama serve` en otra terminal que tenga la misma ruta. En Ubuntu, inicia el servicio con
 `sudo systemctl start ollama` o ejecuta `ollama serve` en otra terminal si lo instalaste como binario.
 Comprueba la conexión y descarga Llama.
 
@@ -78,6 +80,14 @@ ollama pull llama3.1:8b
 ```
 
 La prueba breve usa `llama3.1:8b` (unos 4.9 GB). Ollama puede tardar en cargarlo la primera vez.
+
+Si en Windows el servicio se queda en `discovering available GPUs`, cierra Ollama y prueba a
+iniciarlo en PowerShell con Vulkan desactivado para esa sesión.
+
+```powershell
+$env:OLLAMA_VULKAN = '0'
+ollama serve
+```
 
 Si Ollama escucha en otra dirección, ajusta `ollama.host` en la
 [configuración de la corrida](USO.md#ajustar-una-corrida).
@@ -136,6 +146,18 @@ mkdir -p data/ppdb
 curl --http1.1 -4 -fsSL --retry 3 --output "$HOME/ppdb.zip" \
   https://www.kaggle.com/api/v1/datasets/download/cudawarrior/ppdb-2-0-s-all
 python -m zipfile -e "$HOME/ppdb.zip" data/ppdb
+```
+
+En Windows, puedes descargar el mismo ZIP público y extraerlo sin token. Ejecuta estos comandos
+en PowerShell desde la raíz del repositorio.
+
+```powershell
+$ppdbZip = Join-Path $env:TEMP 'ppdb.zip'
+curl.exe --http1.1 -4 -fsSL --retry 3 --output $ppdbZip `
+  https://www.kaggle.com/api/v1/datasets/download/cudawarrior/ppdb-2-0-s-all
+if ($LASTEXITCODE -ne 0) { throw 'No se pudo descargar PPDB.' }
+New-Item -ItemType Directory -Force -Path .\data\ppdb | Out-Null
+tar.exe -xf $ppdbZip -C .\data\ppdb
 ```
 
 Como alternativa, descarga PPDB con la CLI de Kaggle. Si ya generaste un token en
